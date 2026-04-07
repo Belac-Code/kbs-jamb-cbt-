@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JAMB CBT Practice Platform</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;min-height:100vh;}
+#app{min-height:100vh;}
+
+/* ── AUTH ── */
+.auth-wrap{min-height:100vh;background:linear-gradient(135deg,#0a1628 0%,#1a2c50 60%,#0d3d70 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+.auth-card{background:#fff;border-radius:14px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.logo{font-size:30px;font-weight:900;color:#1a2c50;text-align:center;letter-spacing:2px;margin-bottom:4px;font-family:Georgia,serif;}
+.logo span{color:#e8b84b;}
+.auth-sub{text-align:center;color:#666;margin-bottom:24px;font-size:14px;}
+.form-input{width:100%;border:1.5px solid #ddd;border-radius:7px;padding:11px 14px;font-size:14px;margin-bottom:14px;outline:none;transition:border .2s;font-family:inherit;}
+.form-input:focus{border-color:#1a2c50;}
+.btn{width:100%;background:#1a2c50;color:#fff;border:none;border-radius:7px;padding:12px 0;font-size:15px;cursor:pointer;font-weight:700;letter-spacing:.5px;margin-bottom:8px;transition:background .2s;}
+.btn:hover{background:#0d3d70;}
+.btn-red{background:#c0392b;} .btn-red:hover{background:#a93226;}
+.btn-green{background:#1a6b2f;} .btn-green:hover{background:#145823;}
+.btn-grey{background:#555;} .btn-grey:hover{background:#333;}
+.btn-sm{padding:8px 18px;font-size:13px;width:auto;}
+.error-msg{color:#c0392b;font-size:13px;margin-bottom:10px;}
+.success-msg{color:#2a7a3b;font-size:13px;margin-bottom:10px;}
+.switch-text{text-align:center;font-size:13px;color:#666;margin-top:4px;}
+.link{color:#1a6bbd;cursor:pointer;font-weight:700;}
+.link:hover{text-decoration:underline;}
+
+/* ── DASHBOARD ── */
+.dash-wrap{min-height:100vh;background:#f0f4f8;}
+.dash-header{background:#1a2c50;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:12;}
+.logo2{font-size:20px;font-weight:900;color:#fff;letter-spacing:2px;font-family:Georgia,serif;}
+.user-info{display:flex;align-items:center;gap:16;}
+.user-name{color:#e8b84b;font-weight:700;font-size:15px;}
+.logout-btn{background:transparent;border:1px solid #aaa;color:#ccc;border-radius:5px;padding:6px 14px;cursor:pointer;font-size:13px;}
+.logout-btn:hover{background:#ffffff20;}
+.dash-body{padding:32px;max-width:900px;margin:0 auto;}
+.dash-card{background:#fff;border-radius:12px;padding:28px 32px;margin-bottom:24px;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.dash-title{color:#1a2c50;font-size:20px;font-weight:900;margin-bottom:12px;border-bottom:2px solid #e8b84b;padding-bottom:8px;}
+.dash-note{color:#444;font-size:14px;margin-bottom:20px;line-height:1.7;}
+.subj-fixed-badge{background:#1a2c50;color:#e8b84b;border-radius:7px;padding:10px 16px;font-weight:700;font-size:14px;display:inline-block;margin-bottom:14px;}
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px;}
+.subj-card{border:2px solid #ddd;border-radius:8px;padding:12px 14px;cursor:pointer;font-size:14px;font-weight:600;color:#1a2c50;display:flex;align-items:center;gap:8px;transition:all .2s;user-select:none;}
+.subj-card:hover{border-color:#1a2c50;background:#f5f8ff;}
+.subj-card.selected{border:2px solid #1a2c50;background:#e8f0fe;}
+.subj-check{width:20px;height:20px;border-radius:4px;background:#ddd;color:#1a2c50;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0;}
+.subj-card.selected .subj-check{background:#1a2c50;color:#e8b84b;}
+.selected-count{font-size:13px;color:#888;margin-bottom:14px;}
+.results-table{font-size:14px;}
+.result-header,.result-row{display:grid;grid-template-columns:1fr 2fr 80px 60px;padding:8px 4px;border-bottom:1px solid #eee;gap:8px;align-items:center;}
+.result-header span{font-weight:700;color:#1a2c50;}
+
+/* ── EXAM ── */
+.exam-wrap{display:flex;flex-direction:column;height:100vh;background:#f0f4f8;}
+.exam-header{background:#1a2c50;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12;flex-shrink:0;}
+.exam-logo-sm{font-size:18px;font-weight:900;color:#e8b84b;letter-spacing:2px;flex-shrink:0;font-family:Georgia,serif;}
+.exam-title{color:#aac;font-size:12px;text-align:center;flex:1;}
+.timer-box{background:#0a1628;border-radius:8px;padding:6px 14px;text-align:center;flex-shrink:0;}
+.timer-label{font-size:10px;color:#aaa;letter-spacing:1px;}
+.timer-val{font-size:22px;font-weight:900;letter-spacing:2px;color:#fff;}
+.timer-val.warn{color:#e67e22;}
+.timer-val.danger{color:#e74c3c;}
+.exam-body{display:flex;flex:1;overflow:hidden;}
+
+/* NAV PANEL */
+.exam-nav{width:220px;background:#1a2c50;padding:14px 10px;overflow-y:auto;flex-shrink:0;}
+.nav-title{color:#e8b84b;font-size:12px;font-weight:700;letter-spacing:1px;margin-bottom:8px;text-transform:uppercase;}
+.nav-stats{display:flex;gap:10px;margin-bottom:12px;font-size:12px;flex-wrap:wrap;}
+.nav-subj-label{color:#aac;font-size:10px;font-weight:700;margin-top:8px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.nav-grid{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
+.nav-num{width:26px;height:26px;border-radius:4px;background:#2d4a7a;color:#aac;font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;transition:all .15s;}
+.nav-num:hover{background:#3a5e9a;}
+.nav-num.current{background:#e8b84b;color:#1a2c50;font-weight:900;}
+.nav-num.answered{background:#27ae60;color:#fff;}
+.nav-num.flagged{background:#e67e22;color:#fff;}
+.nav-num.answered.flagged{background:#e67e22;}
+
+/* QUESTION AREA */
+.exam-main{flex:1;padding:24px 28px;overflow-y:auto;}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.q-num{background:#1a2c50;color:#fff;border-radius:6px;padding:4px 12px;font-size:13px;font-weight:700;}
+.q-subj{background:#e8f0fe;color:#1a2c50;border-radius:6px;padding:4px 12px;font-size:13px;font-weight:700;border:1px solid #bbd;}
+.flag-btn{margin-left:auto;border:2px solid #e8b84b;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:13px;font-weight:700;background:transparent;color:#e8b84b;transition:all .2s;}
+.flag-btn.flagged{background:#e8b84b;color:#1a2c50;}
+.passage{background:#fffef0;border:1px solid #ddd;border-radius:8px;padding:16px 20px;margin-bottom:20px;}
+.passage-title{font-size:11px;font-weight:700;color:#1a2c50;letter-spacing:1px;margin-bottom:10px;}
+.passage-para{font-size:14px;line-height:1.75;color:#333;margin-bottom:10px;}
+.q-text{font-size:16px;font-weight:600;color:#1a2c50;margin-bottom:20px;line-height:1.65;}
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;}
+.option{display:flex;align-items:center;gap:14px;border:2px solid #e0e0e0;border-radius:8px;padding:12px 16px;cursor:pointer;background:#fff;transition:all .15s;font-size:15px;}
+.option:hover{border-color:#1a2c50;background:#f5f8ff;}
+.option.selected{border:2px solid #1a2c50;background:#e8f0fe;}
+.opt-label{width:28px;height:28px;border-radius:6px;background:#e0e0e0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;color:#1a2c50;}
+.option.selected .opt-label{background:#1a2c50;color:#fff;}
+.nav-btns{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:8px;}
+.nav-btn{background:#1a2c50;color:#fff;border:none;border-radius:7px;padding:10px 22px;font-size:14px;cursor:pointer;font-weight:700;}
+.nav-btn:disabled{opacity:.4;cursor:default;}
+.nav-btn:hover:not(:disabled){background:#0d3d70;}
+.submit-btn{background:#c0392b;color:#fff;border:none;border-radius:7px;padding:10px 28px;font-size:14px;cursor:pointer;font-weight:900;letter-spacing:.5px;}
+.submit-btn:hover{background:#a93226;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:1000;}
+.modal-card{background:#fff;border-radius:12px;padding:32px 36px;max-width:400px;width:90%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,0.3);}
+.modal-card h3{color:#1a2c50;margin-bottom:12px;font-size:18px;}
+.modal-card p{color:#555;margin-bottom:8px;font-size:14px;}
+.modal-card .warn-text{color:#c0392b;margin-bottom:16px;font-size:13px;}
+.modal-btns{display:flex;gap:12px;justify-content:center;margin-top:16px;}
+
+/* RESULTS */
+.result-wrap{min-height:100vh;background:linear-gradient(135deg,#0a1628,#1a2c50);padding:32px 20px;display:flex;justify-content:center;}
+.result-card{background:#fff;border-radius:14px;padding:32px;max-width:700px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.4);}
+.result-title{text-align:center;color:#1a2c50;font-size:22px;font-weight:900;margin-bottom:20px;}
+.score-panel{background:#1a2c50;border-radius:12px;padding:24px;text-align:center;margin-bottom:24px;color:#fff;}
+.score-big{font-size:56px;font-weight:900;color:#e8b84b;line-height:1;}
+.score-of{font-size:14px;color:#aac;margin-bottom:4px;}
+.grade-tag{font-size:20px;font-weight:700;margin-bottom:4px;}
+.percent-big{font-size:28px;font-weight:900;color:#fff;}
+.subj-table{border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:24px;}
+.subj-row{display:grid;grid-template-columns:1fr 80px 60px 60px;padding:10px 16px;border-bottom:1px solid #eee;font-size:14px;align-items:center;gap:4px;}
+.subj-row.header{background:#1a2c50;color:#fff;font-weight:700;}
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.review-section{border-top:2px solid #eee;padding-top:20px;}
+.review-section h3{color:#1a2c50;margin-bottom:12px;}
+.select-input{border:1.5px solid #ddd;border-radius:6px;padding:8px 12px;font-size:14px;margin-bottom:16px;outline:none;cursor:pointer;}
+.review-q{background:#fafafa;border-radius:8px;padding:14px 16px;margin-bottom:12px;border-left:4px solid #ccc;}
+.review-q.correct{border-left-color:#27ae60;}
+.review-q.wrong{border-left-color:#c0392b;}
+.review-num{font-size:11px;color:#888;margin-bottom:4px;}
+.review-q-text{font-weight:600;color:#1a2c50;margin-bottom:8px;font-size:14px;line-height:1.5;}
+.review-opt{padding:6px 10px;border-radius:5px;margin-bottom:4px;font-size:13px;background:#f8f8f8;}
+.review-opt.correct-ans{background:#d5f5e3;font-weight:700;}
+.review-opt.wrong-ans{background:#fadbd8;}
+.not-answered{color:#e67e22;font-size:12px;margin-top:4px;}
+
+/* HIDDEN */
+.hidden{display:none!important;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#1a2c50;}
+::-webkit-scrollbar-thumb{background:#4a6a9a;border-radius:3px;}
+
+@media(max-width:600px){
+  .exam-nav{width:60px;padding:8px 4px;}
+  .nav-subj-label,.nav-stats,.nav-title{display:none;}
+  .exam-main{padding:16px;}
+  .dash-card{padding:20px 16px;}
+  .dash-body{padding:16px;}
+  .result-card{padding:20px 16px;}
+  .subj-grid{grid-template-columns:1fr 1fr;}
+  .subj-row{grid-template-columns:1fr 50px 50px 50px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  QUESTION BANK
+// ═══════════════════════════════════════════════════════════
+const QB = {
+english:[
+  {id:"ec1",type:"comp",passage:"THE LEKKI HEADMASTER\n\nMr. Adewale Okonkwo had served as headmaster of Lekki Central Primary School for twenty-three years. In all those years, he had never missed a single assembly. The children called him \"Baba Ogbon\" — Father of Wisdom — though never to his face. He wore the same brown kaftan every Monday, a habit so predictable that the teachers had quietly named it \"The Monday Uniform.\"\n\nOne rainy Tuesday in October, however, something extraordinary happened. A sleek black SUV pulled up at the school gate, and from it emerged a woman in a sharp navy suit. She introduced herself as Mrs. Balogun, the new Schools Inspector from the State Ministry of Education. Mr. Okonkwo received her with calm dignity, though inwardly he was unsettled. Her visit was unannounced.\n\nAs they walked through the classrooms, Mrs. Balogun observed that the pupils were attentive, the boards were clean, and the teachers were present. Yet she paused longest at Primary Four, where a young teacher, Miss Adaeze, was conducting a lesson on fractions using orange slices. \"This,\" said Mrs. Balogun quietly, \"is what education should look like.\"\n\nAt the end of her visit, she told Mr. Okonkwo that his school was among the top three in the state. He thanked her simply and walked her to her car. As it drove away, he returned to his office, sat in his old wooden chair, and smiled — the smile of a man who had always known that quiet dedication, not applause, was its own reward.",
+   q:"What was Mr. Okonkwo's nickname among the children?",opts:["Father of Discipline","Baba Ogbon","Monday Man","Baba Lekki"],a:"Baba Ogbon"},
+  {id:"ec2",type:"comp",q:"Why was Mr. Okonkwo inwardly unsettled by Mrs. Balogun's arrival?",opts:["She was rude to him","Her visit was unannounced","He had not prepared the school","She came with policemen"],a:"Her visit was unannounced"},
+  {id:"ec3",type:"comp",q:"What teaching method did Miss Adaeze use in Primary Four?",opts:["Drawing diagrams on the board","Using orange slices to explain fractions","Reciting multiplication tables","Showing a documentary film"],a:"Using orange slices to explain fractions"},
+  {id:"ec4",type:"comp",q:"What does 'Baba Ogbon' mean in English?",opts:["Father of the School","Father of Wisdom","Old Father","Father of Monday"],a:"Father of Wisdom"},
+  {id:"ec5",type:"comp",q:"What was the significance of Mr. Okonkwo's smile at the end of the passage?",opts:["He was happy Mrs. Balogun had left","He felt relieved the inspection was over","He was satisfied that quiet dedication had been recognized","He was planning to retire soon"],a:"He was satisfied that quiet dedication had been recognized"},
+  {id:"ec6",type:"comp",q:"The phrase 'never to his face' implies that the children called him Baba Ogbon:",opts:["Only during school hours","Only behind his back","Only on Mondays","Only when he was strict"],a:"Only behind his back"},
+  {id:"eg1",q:"Choose the correctly spelled word:",opts:["Accomodate","Accommodate","Acommodate","Accommodaet"],a:"Accommodate"},
+  {id:"eg2",q:"Identify the part of speech: 'She sings BEAUTIFULLY.'",opts:["Adjective","Noun","Adverb","Verb"],a:"Adverb"},
+  {id:"eg3",q:"Choose the correct sentence:",opts:["Neither the boys nor the girl are present.","Neither the boys nor the girl is present.","Neither the boys or the girl is present.","Neither the boys nor the girl were present."],a:"Neither the boys nor the girl is present."},
+  {id:"eg4",q:"Select the antonym of 'LOQUACIOUS':",opts:["Talkative","Garrulous","Taciturn","Verbose"],a:"Taciturn"},
+  {id:"eg5",q:"'The committee have reached a decision' — 'committee' is used as a:",opts:["Compound noun","Collective noun","Proper noun","Abstract noun"],a:"Collective noun"},
+  {id:"eg6",q:"Word closest in meaning to EPHEMERAL:",opts:["Eternal","Temporary","Spiritual","Ancient"],a:"Temporary"},
+  {id:"eg7",q:"Fill in the blank: 'He was accused ___ stealing.'",opts:["for","of","with","by"],a:"of"},
+  {id:"eg8",q:"Which of these is a simile?",opts:["The moon is a silver coin.","Life is a journey.","She runs like the wind.","Time flies."],a:"She runs like the wind."},
+  {id:"eg9",q:"Identify the clause: 'Although he was tired, he continued working.'",opts:["Noun clause","Adverbial clause","Relative clause","Main clause"],a:"Adverbial clause"},
+  {id:"eg10",q:"The plural of 'criterion' is:",opts:["Criterions","Criterias","Criteria","Criterium"],a:"Criteria"},
+  {id:"eg11",q:"Choose the correct form: 'If I ___ you, I would apologize.'",opts:["am","was","were","be"],a:"were"},
+  {id:"eg12",q:"Select the correct punctuation for: 'The boys coats were wet.'",opts:["The boys' coats were wet.","The boys's coats were wet.","The boy's coats were wet.","The boys coat's were wet."],a:"The boys' coats were wet."},
+  {id:"eg13",q:"Figure of speech in: 'The stars danced in the sky':",opts:["Simile","Metaphor","Personification","Hyperbole"],a:"Personification"},
+  {id:"eg14",q:"'The manager, along with his staff, ___ present':",opts:["are","were","is","have been"],a:"is"},
+  {id:"eg15",q:"Synonym of BENEVOLENT:",opts:["Cruel","Generous","Angry","Lazy"],a:"Generous"},
+  {id:"eg16",q:"A speech sound produced with vocal cords vibrating is called:",opts:["Fricative","Voiceless","Voiced","Plosive"],a:"Voiced"},
+  {id:"eg17",q:"Word with prefix meaning 'against':",opts:["Precaution","Antidote","Submarine","Prefix"],a:"Antidote"},
+  {id:"eg18",q:"Which is an example of indirect speech?",opts:["He said, 'I am tired.'","She asked if I was ready.","'Come here,' he said.","They shouted, 'We won!'"],a:"She asked if I was ready."},
+  {id:"eg19",q:"'ONOMATOPOEIA' refers to:",opts:["A word that sounds like its meaning","A comparison using 'like' or 'as'","Exaggeration for effect","Giving human traits to non-humans"],a:"A word that sounds like its meaning"},
+  {id:"eg20",q:"Identify the error: 'Between you and I, this is wrong.'",opts:["Between","you","I","wrong"],a:"I"},
+  {id:"eg21",q:"Which uses the subjunctive mood correctly?",opts:["I wish he was here.","I wish he were here.","I wish he is here.","I wish he be here."],a:"I wish he were here."},
+  {id:"eg22",q:"Device where the end of one sentence begins the next:",opts:["Anaphora","Anadiplosis","Epistrophe","Chiasmus"],a:"Anadiplosis"},
+  {id:"eg23",q:"Word that does NOT belong: 'huge, enormous, tiny, gigantic'",opts:["huge","enormous","tiny","gigantic"],a:"tiny"},
+  {id:"eg24",q:"'To burn the midnight oil' means:",opts:["To set things on fire","To work late into the night","To waste fuel","To be careless"],a:"To work late into the night"},
+  {id:"eg25",q:"Which sentence is in the passive voice?",opts:["She baked the cake.","The cake was baked by her.","She will bake a cake.","She is baking the cake."],a:"The cake was baked by her."},
+  {id:"eg26",q:"'AMBIGUOUS' means:",opts:["Very clear","Open to more than one interpretation","Extremely difficult","Completely false"],a:"Open to more than one interpretation"},
+  {id:"eg27",q:"Correct relative pronoun: 'The man ___ car was stolen reported it.'",opts:["who","whom","whose","which"],a:"whose"},
+  {id:"eg28",q:"A word that softens a harsh expression is called:",opts:["Hyperbole","Euphemism","Oxymoron","Irony"],a:"Euphemism"},
+  {id:"eg29",q:"How many phonemes are in 'CHURCH'?",opts:["5","4","3","6"],a:"3"},
+  {id:"eg30",q:"Correct use of 'fewer':",opts:["There is fewer water in the cup.","There are fewer students today.","He has fewer informations.","There is fewer rice left."],a:"There are fewer students today."},
+  {id:"eg31",q:"Figure of speech: a contradiction that reveals a truth:",opts:["Paradox","Irony","Oxymoron","Antithesis"],a:"Paradox"},
+  {id:"eg32",q:"Correctly hyphenated word:",opts:["Re-invent","Well known","Well-known","Reinvent"],a:"Well-known"},
+  {id:"eg33",q:"'Spick and span' means:",opts:["Confused and lost","Completely clean and neat","Old and worn out","Angry and upset"],a:"Completely clean and neat"},
+  {id:"eg34",q:"Which sentence contains a dangling modifier?",opts:["Running fast, she caught the bus.","Running fast, the bus was caught.","She ran fast to catch the bus.","She caught the bus by running fast."],a:"Running fast, the bus was caught."},
+  {id:"eg35",q:"Tone of text using 'devastating,' 'tragic,' 'heartbreaking':",opts:["Comic","Mournful","Satirical","Neutral"],a:"Mournful"},
+  {id:"eg36",q:"A word formed from initial letters of other words:",opts:["Acronym","Abbreviation","Anagram","Antonym"],a:"Acronym"},
+  {id:"eg37",q:"Choose the correct sentence:",opts:["He don't know the answer.","He doesn't knows the answer.","He doesn't know the answer.","He do not knows the answer."],a:"He doesn't know the answer."},
+  {id:"eg38",q:"'GREGARIOUS' means:",opts:["Solitary","Fond of company","Aggressive","Timid"],a:"Fond of company"},
+  {id:"eg39",q:"A sentence ending with a preposition — this is called:",opts:["Terminal preposition","Stranded preposition","Dangling preposition","Split preposition"],a:"Stranded preposition"},
+  {id:"eg40",q:"Which is a portmanteau word?",opts:["Brunch","Breakfast","Lunch","Dinner"],a:"Brunch"},
+  {id:"eg41",q:"Word closest in meaning to LACONIC:",opts:["Wordy","Brief","Cheerful","Timid"],a:"Brief"},
+  {id:"eg42",q:"'Neither of the students ___ submitted the assignment.'",opts:["have","has","had been","were"],a:"has"},
+  {id:"eg43",q:"'DICTION' in literature refers to:",opts:["Sentence structure","Choice and use of words","Rhythm in poetry","Plot arrangement"],a:"Choice and use of words"},
+  {id:"eg44",q:"Which contains an error?",opts:["He is taller than I.","She is as smart as him.","They are older than we.","We are bigger than they."],a:"She is as smart as him."},
+  {id:"eg45",q:"Vowel sound in 'HEAT' and 'FEET' is:",opts:["/ɪ/","/iː/","/e/","/æ/"],a:"/iː/"},
+  {id:"eg46",q:"A narrative told from the perspective of 'I' uses:",opts:["Third person","Second person","First person","Omniscient view"],a:"First person"},
+  {id:"eg47",q:"Homophone of 'PRINCIPAL':",opts:["Principle","Princpal","Principel","Prinsiple"],a:"Principle"},
+  {id:"eg48",q:"Punctuation mark that introduces a list or explanation:",opts:["Semicolon","Colon","Comma","Dash"],a:"Colon"},
+  {id:"eg49",q:"'PROLIFIC' means:",opts:["Producing much output","Extremely lazy","Deeply philosophical","Very poor"],a:"Producing much output"},
+  {id:"eg50",q:"Appropriate conjunction: 'She was tired ___ she kept working.'",opts:["because","yet","so","for"],a:"yet"},
+  {id:"eg51",q:"A sentence giving a command or instruction is called:",opts:["Interrogative","Declarative","Imperative","Exclamatory"],a:"Imperative"},
+  {id:"eg52",q:"'The news ___ very disturbing.'",opts:["are","were","is","have been"],a:"is"},
+  {id:"eg53",q:"Correct possessive form of 'JAMES':",opts:["James'","James's","Jamess'","Jame's"],a:"James's"},
+  {id:"eg54",q:"The main problem in a story is called:",opts:["Resolution","Theme","Conflict","Setting"],a:"Conflict"},
+],
+mathematics:[
+  {id:"m1",q:"Simplify: 2³ × 2⁴ ÷ 2²",opts:["2⁵","2⁶","2⁸","2⁴"],a:"2⁵"},
+  {id:"m2",q:"Find x: 3x - 7 = 14",opts:["5","7","9","3"],a:"7"},
+  {id:"m3",q:"If a=3, b=-2, evaluate: a² - 2ab + b²",opts:["25","1","13","17"],a:"25"},
+  {id:"m4",q:"What is 15% of 240?",opts:["36","42","32","38"],a:"36"},
+  {id:"m5",q:"A triangle has angles in ratio 2:3:4. Find the largest angle.",opts:["80°","90°","70°","60°"],a:"80°"},
+  {id:"m6",q:"Factorize: x² - 5x + 6",opts:["(x-2)(x-3)","(x+2)(x+3)","(x-1)(x-6)","(x-2)(x+3)"],a:"(x-2)(x-3)"},
+  {id:"m7",q:"Sum of interior angles of a hexagon:",opts:["540°","720°","900°","360°"],a:"720°"},
+  {id:"m8",q:"Convert 0.375 to lowest terms fraction:",opts:["3/8","3/4","5/8","1/4"],a:"3/8"},
+  {id:"m9",q:"If log₁₀ 2 = 0.3010, find log₁₀ 8:",opts:["0.9030","0.6020","0.4515","0.8030"],a:"0.9030"},
+  {id:"m10",q:"Area of circle, radius 7 cm (π=22/7):",opts:["154 cm²","44 cm²","22 cm²","154 m²"],a:"154 cm²"},
+  {id:"m11",q:"Solve: |2x - 3| = 7",opts:["x=5 or x=-2","x=5 or x=2","x=-5 or x=2","x=5 only"],a:"x=5 or x=-2"},
+  {id:"m12",q:"Gradient of line: 3y = 6x - 9",opts:["2","3","-3","6"],a:"2"},
+  {id:"m13",q:"Buys for ₦800, sells for ₦1000. Profit %:",opts:["20%","25%","15%","30%"],a:"25%"},
+  {id:"m14",q:"HCF of 36, 54, and 72:",opts:["9","12","18","6"],a:"18"},
+  {id:"m15",q:"Evaluate: (64)^(2/3)",opts:["16","4","8","32"],a:"16"},
+  {id:"m16",q:"Probability of red ball from 5 red, 3 blue, 2 green:",opts:["1/2","3/10","1/5","5/10"],a:"1/2"},
+  {id:"m17",q:"Simplify: (3x²y³)²",opts:["9x⁴y⁶","6x⁴y⁵","9x²y⁶","9x⁴y⁵"],a:"9x⁴y⁶"},
+  {id:"m18",q:"Mean of 5,8,x,12,15 is 10. Find x:",opts:["10","11","9","12"],a:"10"},
+  {id:"m19",q:"Circle circumference 88 cm. Radius (π=22/7):",opts:["14 cm","7 cm","28 cm","22 cm"],a:"14 cm"},
+  {id:"m20",q:"Solve: 2^(x+1) = 16",opts:["3","4","5","2"],a:"3"},
+  {id:"m21",q:"Mode of: 3,5,7,5,8,3,5,9,5:",opts:["3","5","7","9"],a:"5"},
+  {id:"m22",q:"Expand: (2x - 3)(x + 4)",opts:["2x² + 5x - 12","2x² - 5x + 12","2x² + 8x - 12","2x² - 12x + 5"],a:"2x² + 5x - 12"},
+  {id:"m23",q:"Volume of cone, radius 6 cm, height 14 cm (π=22/7):",opts:["528 cm³","264 cm³","792 cm³","132 cm³"],a:"528 cm³"},
+  {id:"m24",q:"Find: sin 30° + cos 60°",opts:["0","1","√3/2","½"],a:"1"},
+  {id:"m25",q:"Range of: 4, 8, 15, 16, 23, 42:",opts:["38","42","4","46"],a:"38"},
+  {id:"m26",q:"5x ≡ 3 (mod 7). Find x:",opts:["2","4","5","6"],a:"2"},
+  {id:"m27",q:"Rectangle perimeter 36 cm, length 10 cm. Area:",opts:["80 cm²","160 cm²","70 cm²","90 cm²"],a:"80 cm²"},
+  {id:"m28",q:"Express in standard form: 0.00456",opts:["4.56 × 10⁻³","45.6 × 10⁻⁴","4.56 × 10³","0.456 × 10⁻²"],a:"4.56 × 10⁻³"},
+  {id:"m29",q:"Solve simultaneously: x+y=7, x-y=3",opts:["x=5, y=2","x=4, y=3","x=6, y=1","x=3, y=4"],a:"x=5, y=2"},
+  {id:"m30",q:"Ways to arrange 4 people in a line:",opts:["16","24","12","8"],a:"24"},
+  {id:"m31",q:"Evaluate: ⁵C₂",opts:["10","20","15","5"],a:"10"},
+  {id:"m32",q:"Equation of line, slope 2, through (1,3):",opts:["y=2x+1","y=2x-1","y=2x+3","y=x+2"],a:"y=2x+1"},
+  {id:"m33",q:"tan 45° =",opts:["0","1","√3","1/√2"],a:"1"},
+  {id:"m34",q:"Rationalize: 1/√5",opts:["√5/5","5/√5","√5","1/5"],a:"√5/5"},
+  {id:"m35",q:"Numbers in ratio 3:5, sum 48. Smaller number:",opts:["18","30","15","24"],a:"18"},
+  {id:"m36",q:"Roots of x² - 7x + 12 = 0:",opts:["3 and 4","2 and 6","1 and 12","-3 and -4"],a:"3 and 4"},
+  {id:"m37",q:"Convert 11001₂ to base 10:",opts:["25","19","23","27"],a:"25"},
+  {id:"m38",q:"Ladder 10 m at 60° to ground. Height reached:",opts:["5√3 m","5 m","10√3 m","5√2 m"],a:"5√3 m"},
+  {id:"m39",q:"P={1,2,3}, Q={2,3,4,5}. Find P∪Q:",opts:["{1,2,3,4,5}","{2,3}","{1,5}","{1,2,3,4}"],a:"{1,2,3,4,5}"},
+  {id:"m40",q:"Derivative of f(x) = 3x² - 4x + 1:",opts:["6x-4","3x-4","6x+4","x²-4"],a:"6x-4"},
+  {id:"m41",q:"Evaluate ∫(2x + 3)dx:",opts:["x² + 3x + C","2x² + 3x + C","x + 3 + C","2 + C"],a:"x² + 3x + C"},
+  {id:"m42",q:"nth term of AP is 3n-2. The 10th term:",opts:["28","30","32","26"],a:"28"},
+  {id:"m43",q:"GP: first term 3, ratio 2. The 5th term:",opts:["48","24","96","12"],a:"48"},
+  {id:"m44",q:"Solve: (x/3) + (x/4) = 7",opts:["12","9","21","14"],a:"12"},
+  {id:"m45",q:"Midpoint of (2,4) and (8,10):",opts:["(5,7)","(6,7)","(4,6)","(5,6)"],a:"(5,7)"},
+  {id:"m46",q:"Variance of: 2,4,4,4,5,5,7,9 (mean=5):",opts:["4","5","2","3"],a:"4"},
+  {id:"m47",q:"Sector, radius 7 cm, angle 90°. Area (π=22/7):",opts:["38.5 cm²","77 cm²","154 cm²","19.25 cm²"],a:"38.5 cm²"},
+  {id:"m48",q:"log₂ 64 =",opts:["6","8","4","32"],a:"6"},
+  {id:"m49",q:"3^(2x) = 81. Find x:",opts:["2","3","4","1"],a:"2"},
+  {id:"m50",q:"Perpendicular bisector of (2,1) and (4,5):",opts:["x+2y=9","x-2y=3","2x+y=7","x+y=6"],a:"x+2y=9"},
+],
+physics:[
+  {id:"p1",q:"SI unit of electric potential difference:",opts:["Ampere","Ohm","Volt","Watt"],a:"Volt"},
+  {id:"p2",q:"Newton's second law: force equals:",opts:["mass × velocity","mass × acceleration","mass × displacement","mass × speed"],a:"mass × acceleration"},
+  {id:"p3",q:"Car accelerates from rest at 4 m/s² for 5 s. Distance:",opts:["50 m","40 m","20 m","100 m"],a:"50 m"},
+  {id:"p4",q:"Light bending when passing between media is called:",opts:["Reflection","Refraction","Diffraction","Dispersion"],a:"Refraction"},
+  {id:"p5",q:"Frequency of wave with period 0.02 s:",opts:["50 Hz","0.02 Hz","20 Hz","100 Hz"],a:"50 Hz"},
+  {id:"p6",q:"Which is NOT a vector quantity?",opts:["Velocity","Force","Speed","Displacement"],a:"Speed"},
+  {id:"p7",q:"Work done formula:",opts:["Force × Time","F × d × sin θ","F × d × cos θ","Mass × Acceleration"],a:"F × d × cos θ"},
+  {id:"p8",q:"Ohm's law V = IR; R is:",opts:["Resistance","Reactance","Reluctance","Resonance"],a:"Resistance"},
+  {id:"p9",q:"Speed of light in vacuum:",opts:["3 × 10⁸ m/s","3 × 10⁶ m/s","3 × 10¹⁰ m/s","3 × 10⁵ m/s"],a:"3 × 10⁸ m/s"},
+  {id:"p10",q:"5 kg lifted 10 m. Work done (g=10):",opts:["500 J","50 J","5000 J","5 J"],a:"500 J"},
+  {id:"p11",q:"Which wave requires a medium to travel?",opts:["Light","X-rays","Sound","Radio waves"],a:"Sound"},
+  {id:"p12",q:"Image in a plane mirror is:",opts:["Real and inverted","Virtual and upright","Real and upright","Virtual and inverted"],a:"Virtual and upright"},
+  {id:"p13",q:"Conservation of energy states energy can be:",opts:["Created but not destroyed","Destroyed but not created","Neither created nor destroyed","Both created and destroyed"],a:"Neither created nor destroyed"},
+  {id:"p14",q:"Pressure is defined as force per unit:",opts:["Volume","Length","Area","Mass"],a:"Area"},
+  {id:"p15",q:"Escape velocity from Earth:",opts:["7.9 km/s","11.2 km/s","3.0 km/s","9.8 km/s"],a:"11.2 km/s"},
+  {id:"p16",q:"Electromagnetic waves are:",opts:["Longitudinal, need medium","Transverse, need medium","Transverse, no medium needed","Longitudinal, no medium"],a:"Transverse, no medium needed"},
+  {id:"p17",q:"SI unit of power:",opts:["Joule","Newton","Watt","Pascal"],a:"Watt"},
+  {id:"p18",q:"Transformer: 200 primary, 1000 secondary turns, 50V input. Output:",opts:["250 V","10 V","200 V","500 V"],a:"250 V"},
+  {id:"p19",q:"Alpha particles are:",opts:["Electrons","Helium nuclei","Protons","Neutrons"],a:"Helium nuclei"},
+  {id:"p20",q:"SI unit of capacitance:",opts:["Ohm","Henry","Farad","Tesla"],a:"Farad"},
+  {id:"p21",q:"KE of 2 kg object at 10 m/s:",opts:["100 J","200 J","20 J","10 J"],a:"100 J"},
+  {id:"p22",q:"Series circuit: 4Ω + 6Ω. Total resistance:",opts:["10 Ω","2.4 Ω","24 Ω","5 Ω"],a:"10 Ω"},
+  {id:"p23",q:"Archimedes' principle relates to:",opts:["Gravity","Buoyancy","Magnetism","Heat transfer"],a:"Buoyancy"},
+  {id:"p24",q:"Angle of incidence = angle of reflection. Law of:",opts:["Refraction","Reflection","Diffraction","Dispersion"],a:"Reflection"},
+  {id:"p25",q:"Highest frequency in EM spectrum:",opts:["Visible light","X-rays","Gamma rays","Ultraviolet"],a:"Gamma rays"},
+  {id:"p26",q:"Horizontally launched projectile — vertical motion is:",opts:["Uniform velocity","Uniform downward acceleration","Deceleration","No motion"],a:"Uniform downward acceleration"},
+  {id:"p27",q:"Instrument that measures atmospheric pressure:",opts:["Thermometer","Hygrometer","Barometer","Manometer"],a:"Barometer"},
+  {id:"p28",q:"Period of simple pendulum depends on:",opts:["Mass of bob","Length of pendulum","Amplitude","Material"],a:"Length of pendulum"},
+  {id:"p29",q:"Boyle's law: at constant temperature, P and V are:",opts:["Directly proportional","Inversely proportional","Equal","Independent"],a:"Inversely proportional"},
+  {id:"p30",q:"Photoelectric effect was explained by:",opts:["Newton","Faraday","Einstein","Bohr"],a:"Einstein"},
+  {id:"p31",q:"SI unit of magnetic flux density:",opts:["Weber","Tesla","Gauss","Henry"],a:"Tesla"},
+  {id:"p32",q:"12Ω wire cut into 3 equal parts in parallel. Total resistance:",opts:["4 Ω","36 Ω","12 Ω","1.33 Ω"],a:"1.33 Ω"},
+  {id:"p33",q:"Radioactive decay is a ___ process:",opts:["Chemical","Physical","Nuclear","Mechanical"],a:"Nuclear"},
+  {id:"p34",q:"Gravitational field strength on Earth:",opts:["9.8 N/kg","9.8 m/s²","Both A and B","6.67 × 10⁻¹¹ N/kg"],a:"Both A and B"},
+  {id:"p35",q:"Light travels fastest in:",opts:["Water","Glass","Vacuum","Air"],a:"Vacuum"},
+  {id:"p36",q:"Fleming's left-hand rule determines:",opts:["Direction of induced EMF","Force on current-carrying conductor","Magnetic field direction","Current flow direction"],a:"Force on current-carrying conductor"},
+  {id:"p37",q:"Example of a longitudinal wave:",opts:["Water wave","Light wave","Sound wave","Radio wave"],a:"Sound wave"},
+  {id:"p38",q:"Momentum of 10 kg object at 15 m/s:",opts:["150 kg⋅m/s","1.5 kg⋅m/s","1500 kg⋅m/s","25 kg⋅m/s"],a:"150 kg⋅m/s"},
+  {id:"p39",q:"Total internal reflection occurs when light:",opts:["Passes from denser to less dense above critical angle","Passes from less dense to denser","Hits a mirror","Passes through a prism"],a:"Passes from denser to less dense above critical angle"},
+  {id:"p40",q:"In nuclear fission:",opts:["Heavy nucleus splits into lighter ones","Light nuclei combine","Electrons are emitted","Protons are absorbed"],a:"Heavy nucleus splits into lighter ones"},
+  {id:"p41",q:"Charles' law: at constant pressure, V is ___ proportional to T:",opts:["Inversely","Directly","Not","Exponentially"],a:"Directly"},
+  {id:"p42",q:"SI unit of electric charge:",opts:["Watt","Volt","Coulomb","Ampere"],a:"Coulomb"},
+  {id:"p43",q:"60 W bulb for 5 hours consumes:",opts:["300 Wh","12 Wh","300 kWh","30 Wh"],a:"300 Wh"},
+  {id:"p44",q:"Refractive index of glass = 1.5. Speed of light in glass:",opts:["2 × 10⁸ m/s","4.5 × 10⁸ m/s","1 × 10⁸ m/s","3 × 10⁸ m/s"],a:"2 × 10⁸ m/s"},
+  {id:"p45",q:"Resonance occurs when vibration frequency equals:",opts:["Fundamental frequency","Natural frequency","Beat frequency","Critical frequency"],a:"Natural frequency"},
+  {id:"p46",q:"Which does NOT use electromagnetic induction?",opts:["Generator","Transformer","Motor","All use it"],a:"All use it"},
+  {id:"p47",q:"Half-life is the time for ___ atoms to decay:",opts:["All","Half","One quarter","Double"],a:"Half"},
+  {id:"p48",q:"Surface tension in liquids is due to:",opts:["Adhesive forces","Cohesive forces","Gravitational forces","Magnetic forces"],a:"Cohesive forces"},
+  {id:"p49",q:"Non-renewable energy source:",opts:["Solar energy","Wind energy","Coal","Hydroelectric power"],a:"Coal"},
+  {id:"p50",q:"Lenz's law is a consequence of conservation of:",opts:["Charge","Mass","Energy","Momentum"],a:"Energy"},
+],
+chemistry:[
+  {id:"c1",q:"Atomic number of Carbon:",opts:["6","12","8","14"],a:"6"},
+  {id:"c2",q:"Gas produced when Zn reacts with dilute HCl:",opts:["Oxygen","Chlorine","Hydrogen","Nitrogen"],a:"Hydrogen"},
+  {id:"c3",q:"IUPAC name of CH₃CH₂OH:",opts:["Methanol","Ethanol","Propanol","Butanol"],a:"Ethanol"},
+  {id:"c4",q:"Element with highest electronegativity:",opts:["Oxygen","Fluorine","Nitrogen","Chlorine"],a:"Fluorine"},
+  {id:"c5",q:"Avogadro's number:",opts:["6.02 × 10²³","6.02 × 10²⁰","6.02 × 10²⁶","6.02 × 10¹⁶"],a:"6.02 × 10²³"},
+  {id:"c6",q:"Rusting of iron is an example of:",opts:["Reduction","Displacement","Oxidation","Neutralization"],a:"Oxidation"},
+  {id:"c7",q:"Which is NOT a noble gas?",opts:["Neon","Argon","Krypton","Nitrogen"],a:"Nitrogen"},
+  {id:"c8",q:"pH of neutral solution at 25°C:",opts:["0","14","7","6"],a:"7"},
+  {id:"c9",q:"Bonding that involves sharing of electron pairs:",opts:["Ionic bond","Metallic bond","Covalent bond","Hydrogen bond"],a:"Covalent bond"},
+  {id:"c10",q:"Molar mass of NaCl:",opts:["23 g/mol","58.5 g/mol","35.5 g/mol","74 g/mol"],a:"58.5 g/mol"},
+  {id:"c11",q:"Law: gases combine in simple whole number volumes:",opts:["Boyle's Law","Gay-Lussac's Law","Dalton's Law","Charles' Law"],a:"Gay-Lussac's Law"},
+  {id:"c12",q:"Converting liquid to vapour below boiling point:",opts:["Boiling","Evaporation","Sublimation","Condensation"],a:"Evaporation"},
+  {id:"c13",q:"Which is an alkane?",opts:["Ethene","Ethyne","Ethane","Ethanol"],a:"Ethane"},
+  {id:"c14",q:"Electrolysis of brine — cathode product:",opts:["Chlorine","Oxygen","Hydrogen","Sodium"],a:"Hydrogen"},
+  {id:"c15",q:"Indicator that turns red in acid, blue in alkali:",opts:["Phenolphthalein","Litmus","Methyl orange","Universal indicator"],a:"Litmus"},
+  {id:"c16",q:"Solid going directly to gas:",opts:["Evaporation","Condensation","Sublimation","Melting"],a:"Sublimation"},
+  {id:"c17",q:"Allotropes of carbon EXCEPT:",opts:["Diamond","Graphite","Buckminsterfullerene","Carbonate"],a:"Carbonate"},
+  {id:"c18",q:"Homologous series with general formula CₙH₂ₙ:",opts:["Alkane","Alkene","Alkyne","Alcohol"],a:"Alkene"},
+  {id:"c19",q:"Gas that turns limewater milky:",opts:["CO","CO₂","SO₂","NO₂"],a:"CO₂"},
+  {id:"c20",q:"Fermentation of sugar to alcohol requires:",opts:["Acids","Enzymes","Bases","Light"],a:"Enzymes"},
+  {id:"c21",q:"Haber process makes:",opts:["Sulphuric acid","Nitric acid","Ammonia","Hydrogen"],a:"Ammonia"},
+  {id:"c22",q:"Contact process manufactures:",opts:["Ammonia","Sulphuric acid","HCl","Nitric acid"],a:"Sulphuric acid"},
+  {id:"c23",q:"Smallest atomic radius among:",opts:["Na","K","Li","Rb"],a:"Li"},
+  {id:"c24",q:"Moles in 36 g of water (Mr=18):",opts:["36","18","2","0.5"],a:"2"},
+  {id:"c25",q:"Substance reacting with oxygen to release heat:",opts:["Decomposition","Combustion","Hydrolysis","Neutralization"],a:"Combustion"},
+  {id:"c26",q:"Elements in the same GROUP have the same:",opts:["Atomic mass","Number of electron shells","Number of valence electrons","Atomic number"],a:"Number of valence electrons"},
+  {id:"c27",q:"Oxide that reacts with both acids and bases:",opts:["Acidic oxide","Basic oxide","Neutral oxide","Amphoteric oxide"],a:"Amphoteric oxide"},
+  {id:"c28",q:"Which is a strong acid?",opts:["Acetic acid","Citric acid","Hydrochloric acid","Carbonic acid"],a:"Hydrochloric acid"},
+  {id:"c29",q:"Soap is produced from fat/oil reacting with:",opts:["An acid","An alkali","Salt","Water"],a:"An alkali"},
+  {id:"c30",q:"Fe + CuSO₄ → FeSO₄ + Cu. Iron is:",opts:["Reduced","Oxidized","Neither","A catalyst"],a:"Oxidized"},
+  {id:"c31",q:"A catalyst:",opts:["Is consumed","Increases activation energy","Lowers activation energy","Changes equilibrium position"],a:"Lowers activation energy"},
+  {id:"c32",q:"Empirical formula of glucose C₆H₁₂O₆:",opts:["C₆H₁₂O₆","CH₂O","C₂H₄O₂","C₃H₆O₃"],a:"CH₂O"},
+  {id:"c33",q:"Transition metals are in the ___ block:",opts:["s-block","p-block","d-block","f-block"],a:"d-block"},
+  {id:"c34",q:"Gas used as refrigerant:",opts:["Freon","Argon","Helium","Neon"],a:"Freon"},
+  {id:"c35",q:"Atomic number increases from ___ in periodic table:",opts:["Right to left","Bottom to top","Left to right","Top to bottom"],a:"Left to right"},
+  {id:"c36",q:"Hydration of alkenes follows:",opts:["Markovnikov's rule","Anti-Markovnikov's rule","Hess's law","Le Chatelier's principle"],a:"Markovnikov's rule"},
+  {id:"c37",q:"NOT a property of ionic compounds:",opts:["High melting point","Soluble in water","Good conductors when solid","Form crystalline structures"],a:"Good conductors when solid"},
+  {id:"c38",q:"Acid + Base reaction product:",opts:["Salt only","Water only","Salt and water","Oxide and water"],a:"Salt and water"},
+  {id:"c39",q:"Metal extracted by Thermite process:",opts:["Aluminium","Iron","Copper","Zinc"],a:"Iron"},
+  {id:"c40",q:"Oxidation state of oxygen in H₂O₂:",opts:["-2","-1","+2","0"],a:"-1"},
+  {id:"c41",q:"Isotopes of the same element have the same:",opts:["Neutrons","Protons","Mass number","Nucleons"],a:"Protons"},
+  {id:"c42",q:"Gas smelling of rotten eggs:",opts:["SO₂","H₂S","NO₂","NH₃"],a:"H₂S"},
+  {id:"c43",q:"Calcium carbonate decomposes to give:",opts:["CaO + H₂O","CaO + CO₂","Ca + CO₂ + O₂","Ca(OH)₂ + CO₂"],a:"CaO + CO₂"},
+  {id:"c44",q:"Hybridization of carbon in benzene:",opts:["sp³","sp²","sp","sp³d"],a:"sp²"},
+  {id:"c45",q:"Ester is formed from acid + ___:",opts:["Base","Alcohol","Salt","Aldehyde"],a:"Alcohol"},
+  {id:"c46",q:"Most penetrating radiation:",opts:["Alpha","Beta","Gamma","X-ray"],a:"Gamma"},
+  {id:"c47",q:"Dative covalent bond in NH₄⁺ formed by:",opts:["N donating both electrons","H donating both","Both sharing one each","N accepting electrons"],a:"N donating both electrons"},
+  {id:"c48",q:"Exothermic process:",opts:["Melting of ice","Evaporation of water","Combustion of methane","Decomposition of limestone"],a:"Combustion of methane"},
+  {id:"c49",q:"Functional group of ketones:",opts:["-COOH","-CHO","-CO-","-OH"],a:"-CO-"},
+  {id:"c50",q:"Chlorophyll contains which metal ion?",opts:["Iron","Copper","Magnesium","Zinc"],a:"Magnesium"},
+],
+biology:[
+  {id:"b1",q:"Basic unit of life:",opts:["Organ","Tissue","Cell","Organism"],a:"Cell"},
+  {id:"b2",q:"Photosynthesis occurs in the:",opts:["Mitochondria","Nucleus","Chloroplast","Ribosome"],a:"Chloroplast"},
+  {id:"b3",q:"Universal blood donor group:",opts:["A","B","AB","O"],a:"O"},
+  {id:"b4",q:"Cell division producing gametes:",opts:["Mitosis","Binary fission","Meiosis","Budding"],a:"Meiosis"},
+  {id:"b5",q:"'Powerhouse of the cell':",opts:["Nucleus","Ribosome","Mitochondria","Golgi apparatus"],a:"Mitochondria"},
+  {id:"b6",q:"DNA stands for:",opts:["Deoxyribonucleic Acid","Deoxyribose Nucleic Acid","Diribonucleic Acid","Dynamic Nucleic Acid"],a:"Deoxyribonucleic Acid"},
+  {id:"b7",q:"Vitamin produced by sunlight on skin:",opts:["Vitamin A","Vitamin B","Vitamin C","Vitamin D"],a:"Vitamin D"},
+  {id:"b8",q:"Brain part responsible for balance and coordination:",opts:["Cerebrum","Medulla oblongata","Cerebellum","Hypothalamus"],a:"Cerebellum"},
+  {id:"b9",q:"Osmosis: water moves from:",opts:["High solute to low","Low solute to high","High temp to low","Low pressure to high"],a:"Low solute to high"},
+  {id:"b10",q:"Main nitrogenous waste in humans:",opts:["Urea","Uric acid","Ammonia","Creatinine"],a:"Urea"},
+  {id:"b11",q:"NOT a function of the liver:",opts:["Detoxification","Bile production","Insulin production","Glycogen storage"],a:"Insulin production"},
+  {id:"b12",q:"Antibodies are produced by:",opts:["Red blood cells","Platelets","B-lymphocytes","T-lymphocytes"],a:"B-lymphocytes"},
+  {id:"b13",q:"Hormone regulating blood sugar:",opts:["Adrenaline","Thyroxine","Insulin","Cortisol"],a:"Insulin"},
+  {id:"b14",q:"Example of mutualism:",opts:["Tick and dog","Tapeworm and human","N-fixing bacteria and legumes","Mistletoe and tree"],a:"N-fixing bacteria and legumes"},
+  {id:"b15",q:"Transpiration occurs mainly through:",opts:["Roots","Stem","Stomata","Flowers"],a:"Stomata"},
+  {id:"b16",q:"Function of xylem tissue:",opts:["Transport food","Transport water and minerals","Store starch","Photosynthesis"],a:"Transport water and minerals"},
+  {id:"b17",q:"Correct food chain sequence:",opts:["Sun→Consumer→Producer→Decomposer","Producer→Consumer→Decomposer","Decomposer→Consumer→Producer","Consumer→Producer→Sun"],a:"Producer→Consumer→Decomposer"},
+  {id:"b18",q:"Genetic material in most viruses:",opts:["Only DNA","Only RNA","DNA or RNA","Neither"],a:"DNA or RNA"},
+  {id:"b19",q:"Warm-blooded vertebrates with feathers:",opts:["Mammals","Reptiles","Birds","Amphibians"],a:"Birds"},
+  {id:"b20",q:"Spirogyra is an example of:",opts:["Bacteria","Fungi","Algae","Protozoa"],a:"Algae"},
+  {id:"b21",q:"Green plants making food is called:",opts:["Respiration","Fermentation","Photosynthesis","Digestion"],a:"Photosynthesis"},
+  {id:"b22",q:"Which flower part becomes the fruit?",opts:["Petal","Sepal","Ovary","Stamen"],a:"Ovary"},
+  {id:"b23",q:"Role of decomposers in ecosystem:",opts:["Produce oxygen","Break down organic matter","Fix nitrogen","Produce food"],a:"Break down organic matter"},
+  {id:"b24",q:"Chromosomes in normal human body cell:",opts:["23","46","48","44"],a:"46"},
+  {id:"b25",q:"Immunity involving vaccination:",opts:["Natural active","Natural passive","Artificial active","Artificial passive"],a:"Artificial active"},
+  {id:"b26",q:"Mendel's law of segregation:",opts:["Genes always blend","Each gamete receives one allele","Dominant genes always express","Genes on chromosomes"],a:"Each gamete receives one allele"},
+  {id:"b27",q:"NOT a greenhouse gas:",opts:["CO₂","Methane","Water vapor","Oxygen"],a:"Oxygen"},
+  {id:"b28",q:"Enzyme breaking down starch in saliva:",opts:["Pepsin","Lipase","Amylase","Trypsin"],a:"Amylase"},
+  {id:"b29",q:"HIV attacks which immune cells?",opts:["B cells","T-helper cells (CD4)","Red blood cells","Macrophages only"],a:"T-helper cells (CD4)"},
+  {id:"b30",q:"Double fertilization is characteristic of:",opts:["Gymnosperms","Angiosperms","Ferns","Mosses"],a:"Angiosperms"},
+  {id:"b31",q:"Example of excretion:",opts:["Release of CO₂ from lungs","Defecation","Sneezing","Sweating for water loss"],a:"Release of CO₂ from lungs"},
+  {id:"b32",q:"Diffusion moves substances from:",opts:["Low to high concentration","High to low concentration","Equal to unequal","Any direction"],a:"High to low concentration"},
+  {id:"b33",q:"Organ that produces bile:",opts:["Pancreas","Gallbladder","Liver","Stomach"],a:"Liver"},
+  {id:"b34",q:"Study of heredity and variation:",opts:["Ecology","Genetics","Taxonomy","Physiology"],a:"Genetics"},
+  {id:"b35",q:"Vestigial organ in humans:",opts:["Appendix","Liver","Spleen","Kidney"],a:"Appendix"},
+  {id:"b36",q:"Phototropism in plants is a response to:",opts:["Water","Gravity","Light","Temperature"],a:"Light"},
+  {id:"b37",q:"Red blood cells are produced in:",opts:["Liver","Spleen","Lymph nodes","Bone marrow"],a:"Bone marrow"},
+  {id:"b38",q:"Scientific name of humans:",opts:["Homo erectus","Homo habilis","Homo sapiens","Homo neanderthalensis"],a:"Homo sapiens"},
+  {id:"b39",q:"Disease caused by a protozoan:",opts:["Tuberculosis","Malaria","Influenza","Cholera"],a:"Malaria"},
+  {id:"b40",q:"Active transport requires:",opts:["ATP energy","Concentration gradient only","No membrane","Only water"],a:"ATP energy"},
+  {id:"b41",q:"Function of lymphatic system:",opts:["Transport oxygen","Regulate temperature","Return tissue fluid to blood","Produce hormones"],a:"Return tissue fluid to blood"},
+  {id:"b42",q:"Sickle cell anaemia is caused by:",opts:["Virus","Mutation in haemoglobin gene","Parasite","Bacteria"],a:"Mutation in haemoglobin gene"},
+  {id:"b43",q:"Primary structure of protein determined by:",opts:["Hydrogen bonds","Ionic bonds","Amino acid sequence","Disulphide bridges"],a:"Amino acid sequence"},
+  {id:"b44",q:"Largest organ of the body:",opts:["Liver","Brain","Heart","Skin"],a:"Skin"},
+  {id:"b45",q:"Animals return carbon to atmosphere through:",opts:["Photosynthesis","Respiration","Transpiration","Decomposition"],a:"Respiration"},
+  {id:"b46",q:"Mineral needed for healthy teeth and bones:",opts:["Iron","Calcium","Potassium","Sodium"],a:"Calcium"},
+  {id:"b47",q:"Cell membrane is described as:",opts:["Fully permeable","Impermeable","Selectively permeable","Completely solid"],a:"Selectively permeable"},
+  {id:"b48",q:"Fermentation by yeast produces:",opts:["Oxygen and water","Alcohol and CO₂","Glucose and oxygen","Lactic acid only"],a:"Alcohol and CO₂"},
+  {id:"b49",q:"Characteristic of all living things:",opts:["Movement only","Respiration only","All life processes (MRS GREN)","Growth only"],a:"All life processes (MRS GREN)"},
+  {id:"b50",q:"Energy flow in a food chain is:",opts:["Bidirectional","Unidirectional","Circular","Random"],a:"Unidirectional"},
+],
+economics:[
+  {id:"e1",q:"Economics is best defined as:",opts:["Study of money","Study of scarcity and resource allocation","Study of business","Study of government spending"],a:"Study of scarcity and resource allocation"},
+  {id:"e2",q:"Law of demand states:",opts:["As price rises, demand rises","As price falls, demand falls","As price rises, quantity demanded falls","Price and demand unrelated"],a:"As price rises, quantity demanded falls"},
+  {id:"e3",q:"Supply curve typically slopes:",opts:["Downward to right","Upward to right","Horizontally","Vertically"],a:"Upward to right"},
+  {id:"e4",q:"GDP stands for:",opts:["Gross Domestic Product","General Domestic Production","Gross Departmental Product","General Development Plan"],a:"Gross Domestic Product"},
+  {id:"e5",q:"Inflation means:",opts:["General fall in prices","General rise in prices","Stable prices","Falling wages"],a:"General rise in prices"},
+  {id:"e6",q:"A monopoly exists when:",opts:["Many firms compete","Two firms dominate","One firm controls market","Government owns industry"],a:"One firm controls market"},
+  {id:"e7",q:"Opportunity cost means:",opts:["The actual price paid","Cost of next best alternative foregone","The cheapest option","Total cost of all alternatives"],a:"Cost of next best alternative foregone"},
+  {id:"e8",q:"Fixed costs are costs that:",opts:["Change with output","Do not change with output","Are paid daily","Always increase"],a:"Do not change with output"},
+  {id:"e9",q:"Central bank of Nigeria:",opts:["First Bank","Zenith Bank","CBN","NDIC"],a:"CBN"},
+  {id:"e10",q:"Fiscal policy involves:",opts:["Money supply control","Government spending and taxation","Interest rate changes","Exchange rate management"],a:"Government spending and taxation"},
+  {id:"e11",q:"Perfectly competitive market has:",opts:["Price setters","Price takers","Product differentiation","High barriers to entry"],a:"Price takers"},
+  {id:"e12",q:"Multiplier effect describes:",opts:["Savings reduce income","Initial spending causes larger income increase","Taxes multiply revenue","Inflation reduces income"],a:"Initial spending causes larger income increase"},
+  {id:"e13",q:"Elasticity of demand measures:",opts:["Supply responsiveness to price","Quantity demanded responsiveness to price","Income to expenditure","Savings to income"],a:"Quantity demanded responsiveness to price"},
+  {id:"e14",q:"If PED > 1, demand is:",opts:["Inelastic","Elastic","Unitary","Perfectly elastic"],a:"Elastic"},
+  {id:"e15",q:"National income at factor cost equals:",opts:["NNP + subsidies - indirect taxes","NNP + indirect taxes - subsidies","GDP + depreciation","NNP - depreciation"],a:"NNP + subsidies - indirect taxes"},
+  {id:"e16",q:"NOT a function of money:",opts:["Medium of exchange","Store of value","Unit of account","Source of wealth"],a:"Source of wealth"},
+  {id:"e17",q:"Subsistence agriculture means:",opts:["Large scale farming","Farming for personal consumption","Export-oriented farming","Government farming"],a:"Farming for personal consumption"},
+  {id:"e18",q:"Capital goods are used to:",opts:["Final consumption","Produce other goods","Import","Government spending"],a:"Produce other goods"},
+  {id:"e19",q:"Balance of payments records:",opts:["Government budget","International transactions of a country","Bank transactions only","Stock market activities"],a:"International transactions of a country"},
+  {id:"e20",q:"Stagflation refers to:",opts:["High growth, low inflation","Recession only","Stagnation combined with inflation","Deflation and growth"],a:"Stagnation combined with inflation"},
+  {id:"e21",q:"Marginal utility is utility from:",opts:["Total consumption","First unit consumed","Last additional unit consumed","Average consumption"],a:"Last additional unit consumed"},
+  {id:"e22",q:"Indirect tax in Nigeria:",opts:["Company income tax","Personal income tax","Value Added Tax (VAT)","Capital gains tax"],a:"Value Added Tax (VAT)"},
+  {id:"e23",q:"ECOWAS promotes:",opts:["Military cooperation","Economic integration in West Africa","Educational exchange","Political unification"],a:"Economic integration in West Africa"},
+  {id:"e24",q:"Structural unemployment results from:",opts:["Economic recession","Changes in industrial structure / skills mismatch","Seasonal work","Workers between jobs"],a:"Changes in industrial structure / skills mismatch"},
+  {id:"e25",q:"Production possibility frontier shows:",opts:["What a country imports","Maximum combination of produceable goods","Agricultural output only","Government expenditure limits"],a:"Maximum combination of produceable goods"},
+  {id:"e26",q:"Comparative advantage theory was developed by:",opts:["Adam Smith","John Keynes","David Ricardo","Alfred Marshall"],a:"David Ricardo"},
+  {id:"e27",q:"Regressive tax takes ___ proportion as income rises:",opts:["Higher","Constant","Lower","Variable"],a:"Lower"},
+  {id:"e28",q:"In a mixed economy:",opts:["Only government owns resources","Only private sector owns resources","Both public and private coexist","Foreign investors control everything"],a:"Both public and private coexist"},
+  {id:"e29",q:"Oligopoly is a market with:",opts:["One seller","Two sellers only","Few dominant sellers","Unlimited sellers"],a:"Few dominant sellers"},
+  {id:"e30",q:"IMF primarily deals with:",opts:["Long-term development loans","Short-term balance of payments support","Trade regulation","Military aid"],a:"Short-term balance of payments support"},
+  {id:"e31",q:"Depreciation of currency means:",opts:["Currency becomes stronger","Currency buys less foreign currency","Exports more expensive","Inflation falls"],a:"Currency buys less foreign currency"},
+  {id:"e32",q:"Public goods are characterized by:",opts:["Rivalry and excludability","Non-rivalry and non-excludability","High prices","Limited supply"],a:"Non-rivalry and non-excludability"},
+  {id:"e33",q:"Law of diminishing returns operates in the:",opts:["Long run only","Short run only","Both","During full employment"],a:"Short run only"},
+  {id:"e34",q:"Devaluation helps to:",opts:["Reduce exports","Increase imports","Improve balance of trade","Reduce reserves"],a:"Improve balance of trade"},
+  {id:"e35",q:"Characteristic of underdevelopment:",opts:["High per capita income","Low literacy rate","High industrialization","Stable institutions"],a:"Low literacy rate"},
+  {id:"e36",q:"'Invisible hand' was proposed by:",opts:["Karl Marx","John Keynes","Adam Smith","David Ricardo"],a:"Adam Smith"},
+  {id:"e37",q:"NOT part of circular flow of income:",opts:["Household","Firms","Government","Natural environment"],a:"Natural environment"},
+  {id:"e38",q:"Effective demand means demand backed by:",opts:["Need only","Willingness only","Purchasing power and willingness","Government approval"],a:"Purchasing power and willingness"},
+  {id:"e39",q:"Price ceiling is set:",opts:["Above equilibrium","Below equilibrium","At equilibrium","By market forces"],a:"Below equilibrium"},
+  {id:"e40",q:"Monopsony is a market with:",opts:["One seller","One buyer","Few sellers","Few buyers"],a:"One buyer"},
+  {id:"e41",q:"Malthusian theory: population grows ___ while food grows ___:",opts:["Arithmetically / geometrically","Geometrically / arithmetically","Equally","Slower than food"],a:"Geometrically / arithmetically"},
+  {id:"e42",q:"Infant industry argument supports:",opts:["Free trade always","Protection of new domestic industries","Reduction of tariffs","Foreign investment"],a:"Protection of new domestic industries"},
+  {id:"e43",q:"Terms of trade improve when:",opts:["Export prices fall vs imports","Import prices fall vs exports","Export prices rise vs imports","Imports exceed exports"],a:"Export prices rise vs imports"},
+  {id:"e44",q:"Which is NOT a merit good?",opts:["Education","Healthcare","Cigarettes","Public libraries"],a:"Cigarettes"},
+  {id:"e45",q:"WTO replaced which organization?",opts:["IMF","World Bank","GATT","UNCTAD"],a:"GATT"},
+  {id:"e46",q:"Gini coefficient measures:",opts:["Economic growth rate","Inequality in income distribution","Unemployment rate","Inflation rate"],a:"Inequality in income distribution"},
+  {id:"e47",q:"Crowding out effect occurs when government borrowing:",opts:["Reduces private investment","Increases private investment","Reduces inflation","Stabilizes currency"],a:"Reduces private investment"},
+  {id:"e48",q:"Economic development differs from growth by including:",opts:["Increase in GDP only","Social and structural transformation","Population increase","Military expansion"],a:"Social and structural transformation"},
+  {id:"e49",q:"Example of automatic stabilizer:",opts:["New tax legislation","Unemployment benefits","Government bond issuance","Central bank interest rate"],a:"Unemployment benefits"},
+  {id:"e50",q:"Pareto optimality is achieved when:",opts:["Everyone has equal income","No one can be better off without making someone worse off","GDP is maximized","Unemployment is zero"],a:"No one can be better off without making someone worse off"},
+],
+government:[
+  {id:"g1",q:"Doctrine of separation of powers associated with:",opts:["Rousseau","John Locke","Baron de Montesquieu","Thomas Hobbes"],a:"Baron de Montesquieu"},
+  {id:"g2",q:"Nigeria operates which type of government?",opts:["Unitary","Confederation","Federal","Presidential unitary"],a:"Federal"},
+  {id:"g3",q:"ECOWAS was established in:",opts:["1975","1963","1945","1980"],a:"1975"},
+  {id:"g4",q:"Bicameralism means a legislature with:",opts:["One chamber","Two chambers","Three chambers","No fixed chambers"],a:"Two chambers"},
+  {id:"g5",q:"'Rule of law' was popularized by:",opts:["A.V. Dicey","John Stuart Mill","Jean Bodin","Max Weber"],a:"A.V. Dicey"},
+  {id:"g6",q:"Feature of a federal state:",opts:["Single legislature","Supreme central government","Division of powers between central and states","Abolition of state governments"],a:"Division of powers between central and states"},
+  {id:"g7",q:"Suffrage refers to:",opts:["Right to hold office","Right to vote","Freedom of speech","Freedom of movement"],a:"Right to vote"},
+  {id:"g8",q:"OAU transformed into AU in:",opts:["1999","2001","2002","1995"],a:"2002"},
+  {id:"g9",q:"Checks and balances ensures:",opts:["Efficient service delivery","No branch becomes too powerful","Faster legislation","Unlimited presidential powers"],a:"No branch becomes too powerful"},
+  {id:"g10",q:"Nigeria became a republic in:",opts:["1960","1963","1966","1979"],a:"1963"},
+  {id:"g11",q:"Pressure group differs from political party in that it:",opts:["Seeks government power","Influences government without seeking power","Conducts elections","Is always illegal"],a:"Influences government without seeking power"},
+  {id:"g12",q:"Impeachment is a process for:",opts:["Electing a president","Removing a public official","Amending constitution","Passing a budget"],a:"Removing a public official"},
+  {id:"g13",q:"Arm of government that interprets law:",opts:["Legislature","Executive","Judiciary","Bureaucracy"],a:"Judiciary"},
+  {id:"g14",q:"Berlin Conference 1884-1885 led to:",opts:["End of slave trade","Partition of Africa","Formation of UN","Independence of Nigeria"],a:"Partition of Africa"},
+  {id:"g15",q:"Sovereignty means:",opts:["Elected authority","Supreme and absolute power","Democratic legitimacy","Constitutional authority"],a:"Supreme and absolute power"},
+  {id:"g16",q:"Lyttleton Constitution of 1954 established:",opts:["Full independence","Federalism in Nigeria","Unitary system","Military governance"],a:"Federalism in Nigeria"},
+  {id:"g17",q:"Proportional representation ensures:",opts:["Winner takes all","Seats reflect % of votes won","Majority gets all seats","Only large parties win"],a:"Seats reflect % of votes won"},
+  {id:"g18",q:"International organization promoting children's rights:",opts:["WHO","UNESCO","UNICEF","FAO"],a:"UNICEF"},
+  {id:"g19",q:"Totalitarianism involves:",opts:["Multi-party competition","Total government control over all life","Decentralized power","Strong civil liberties"],a:"Total government control over all life"},
+  {id:"g20",q:"Military first came to power in Nigeria in:",opts:["January 1966","July 1966","1970","1975"],a:"January 1966"},
+  {id:"g21",q:"Geopolitics refers to:",opts:["Economic policies","How geography affects politics and power","Government of cities","Political parties"],a:"How geography affects politics and power"},
+  {id:"g22",q:"The Cold War was primarily between:",opts:["USA and UK","USA and China","USA and USSR","UK and Germany"],a:"USA and USSR"},
+  {id:"g23",q:"INEC is responsible for:",opts:["Economic planning","Conducting elections in Nigeria","Security coordination","Revenue allocation"],a:"Conducting elections in Nigeria"},
+  {id:"g24",q:"Constitutional government means:",opts:["Will of the strongest","Government under rules and laws","Military commands","Traditional customs only"],a:"Government under rules and laws"},
+  {id:"g25",q:"Citizenship CANNOT be acquired by:",opts:["Birth","Naturalization","Registration","Colonization"],a:"Colonization"},
+  {id:"g26",q:"Merit of democracy:",opts:["Quick decision-making","Guaranteed equality of outcome","Protection of individual rights","Eliminates corruption"],a:"Protection of individual rights"},
+  {id:"g27",q:"Social contract theory is associated with:",opts:["Marx and Engels only","Hobbes, Locke, and Rousseau","Aristotle only","Montesquieu only"],a:"Hobbes, Locke, and Rousseau"},
+  {id:"g28",q:"Nigeria's First Republic lasted from:",opts:["1960-1966","1963-1975","1960-1963","1966-1979"],a:"1960-1966"},
+  {id:"g29",q:"UN organ with primary responsibility for peace:",opts:["General Assembly","ICJ","Security Council","Secretariat"],a:"Security Council"},
+  {id:"g30",q:"Colonialism refers to:",opts:["Internal governance","Domination by a foreign power","Economic nationalism","Military defense"],a:"Domination by a foreign power"},
+  {id:"g31",q:"Nigeria's 1999 Constitution legislature is called:",opts:["Parliament","National Council","National Assembly","Congress"],a:"National Assembly"},
+  {id:"g32",q:"Indirect election means:",opts:["Direct vote for candidates","Vote for representatives who then elect others","Election by military","No election"],a:"Vote for representatives who then elect others"},
+  {id:"g33",q:"Amalgamation of Nigeria took place in:",opts:["1900","1914","1920","1960"],a:"1914"},
+  {id:"g34",q:"Commonwealth of Nations is headed by:",opts:["US President","UN Secretary-General","British Monarch","Elected chairman"],a:"British Monarch"},
+  {id:"g35",q:"Delegated legislation refers to laws made by:",opts:["Supreme Court","Bodies with delegated parliamentary authority","Only the Executive","Foreign governments"],a:"Bodies with delegated parliamentary authority"},
+  {id:"g36",q:"NOT a fundamental human right in Nigeria:",opts:["Right to life","Right to education","Right to dignity","Freedom of movement"],a:"Right to education"},
+  {id:"g37",q:"Recall in government is:",opts:["Appointing a new official","Removing elected official by voters before term ends","Extending a term","Nominating a candidate"],a:"Removing elected official by voters before term ends"},
+  {id:"g38",q:"Ideology supporting free-market capitalism:",opts:["Socialism","Communism","Liberalism","Fascism"],a:"Liberalism"},
+  {id:"g39",q:"Pre-colonial Yoruba political system was headed by:",opts:["The Mai","The Oba","The Lamido","The Igwe"],a:"The Oba"},
+  {id:"g40",q:"Foreign policy is:",opts:["Internal governance strategy","State's plan for interacting with other states","Economic development plan","Military strategy only"],a:"State's plan for interacting with other states"},
+  {id:"g41",q:"A constitution is 'rigid' when:",opts:["It can be easily amended","It requires a special amendment procedure","Written in complex language","Made by military"],a:"It requires a special amendment procedure"},
+  {id:"g42",q:"The Sardauna of Sokoto was:",opts:["Dr. Nnamdi Azikiwe","Chief Obafemi Awolowo","Sir Ahmadu Bello","Tafawa Balewa"],a:"Sir Ahmadu Bello"},
+  {id:"g43",q:"Judicial review is the power of courts to:",opts:["Propose new laws","Declare laws unconstitutional","Appoint judges","Execute judgments"],a:"Declare laws unconstitutional"},
+  {id:"g44",q:"Apartheid was a racial segregation policy in:",opts:["Zimbabwe","Kenya","Nigeria","South Africa"],a:"South Africa"},
+  {id:"g45",q:"A de facto government:",opts:["Is constitutionally legitimate","Holds power regardless of legality","Is democratically elected","Has UN recognition"],a:"Holds power regardless of legality"},
+  {id:"g46",q:"Third-party mediation in international conflict:",opts:["Arbitration","Conciliation","Adjudication","Negotiation"],a:"Conciliation"},
+  {id:"g47",q:"Head of government in Nigeria's presidential system:",opts:["Senate President","Chief Justice","President","Vice President"],a:"President"},
+  {id:"g48",q:"Revenue allocation formula in Nigeria is determined by:",opts:["President alone","RMAFC and approved by law","State governors","National Assembly only"],a:"RMAFC and approved by law"},
+  {id:"g49",q:"Nationalism means:",opts:["Loyalty to international organizations","Love and devotion to one's nation","Military expansion","Economic self-sufficiency"],a:"Love and devotion to one's nation"},
+  {id:"g50",q:"Nigerian leader who returned country to democracy in 1999:",opts:["Ibrahim Babangida","Sani Abacha","Abdulsalami Abubakar","Olusegun Obasanjo"],a:"Abdulsalami Abubakar"},
+],
+literature:[
+  {id:"l1",q:"Who wrote 'Things Fall Apart'?",opts:["Wole Soyinka","Chinua Achebe","Ben Okri","Ngugi wa Thiong'o"],a:"Chinua Achebe"},
+  {id:"l2",q:"A soliloquy is delivered when:",opts:["Two characters talk","A character speaks alone on stage","Narrator comments","Chorus speaks"],a:"A character speaks alone on stage"},
+  {id:"l3",q:"Drama combining music and acting:",opts:["Comedy","Tragedy","Opera/Musical","Farce"],a:"Opera/Musical"},
+  {id:"l4",q:"'Denouement' refers to:",opts:["Rising action","The climax","Resolution of a plot","Introduction of characters"],a:"Resolution of a plot"},
+  {id:"l5",q:"Blank verse is:",opts:["Plain language prose","Unrhymed iambic pentameter","Poem with no structure","Rhymed couplets"],a:"Unrhymed iambic pentameter"},
+  {id:"l6",q:"Wole Soyinka won the Nobel Prize for Literature in:",opts:["1980","1986","1990","2000"],a:"1986"},
+  {id:"l7",q:"The protagonist is the:",opts:["Main enemy","Main character","Author's voice","Secondary character"],a:"Main character"},
+  {id:"l8",q:"'The Lion and the Jewel' was written by:",opts:["Chinua Achebe","J.P. Clark","Wole Soyinka","Ola Rotimi"],a:"Wole Soyinka"},
+  {id:"l9",q:"A haiku has a structure of:",opts:["4-8-4 syllables","5-7-5 syllables","7-5-7 syllables","3-5-3 syllables"],a:"5-7-5 syllables"},
+  {id:"l10",q:"An epistolary novel is told through:",opts:["Narrator's voice","Letters or documents","Poetry","Stage directions"],a:"Letters or documents"},
+  {id:"l11",q:"Indirect reference to another work or event:",opts:["Allusion","Illusion","Allegory","Analogy"],a:"Allusion"},
+  {id:"l12",q:"'Purple Hibiscus' was written by:",opts:["Chimamanda Ngozi Adichie","Flora Nwapa","Buchi Emecheta","Cyprian Ekwensi"],a:"Chimamanda Ngozi Adichie"},
+  {id:"l13",q:"A foil character:",opts:["Supports protagonist","Contrasts with protagonist to highlight traits","Replaces protagonist","Is the narrator"],a:"Contrasts with protagonist to highlight traits"},
+  {id:"l14",q:"Stream of consciousness portrays:",opts:["External events only","Continuous flow of character's thoughts","Action-packed scenes","Historical events"],a:"Continuous flow of character's thoughts"},
+  {id:"l15",q:"Work by J.P. Clark:",opts:["Song of a Goat","Death and the King's Horseman","Weep Not Child","Arrow of God"],a:"Song of a Goat"},
+  {id:"l16",q:"An ode:",opts:["Tells a story","Praises/addresses subject with emotional intensity","Is always sad","Uses no rhyme scheme"],a:"Praises/addresses subject with emotional intensity"},
+  {id:"l17",q:"Setting of 'Things Fall Apart':",opts:["Lagos","Umuofia (an Igbo village)","Enugu","Abuja"],a:"Umuofia (an Igbo village)"},
+  {id:"l18",q:"In poetry, a caesura is:",opts:["End of a poem","A pause within a line of verse","A type of rhyme","A stanza break"],a:"A pause within a line of verse"},
+  {id:"l19",q:"Dramatic irony occurs when:",opts:["Two characters conflict","Audience knows more than characters","Character speaks sarcastically","Plot is unpredictable"],a:"Audience knows more than characters"},
+  {id:"l20",q:"Characteristic of African oral literature:",opts:["Use of printing press","Performance and audience participation","Complex written grammar","Silent reading"],a:"Performance and audience participation"},
+  {id:"l21",q:"'Catharsis' in drama refers to:",opts:["Introduction of characters","Emotional purging by audience","The climactic scene","A stage direction type"],a:"Emotional purging by audience"},
+  {id:"l22",q:"'Weep Not Child' was written by:",opts:["Chinua Achebe","Ngugi wa Thiong'o","Wole Soyinka","Cyprian Ekwensi"],a:"Ngugi wa Thiong'o"},
+  {id:"l23",q:"Shakespearean sonnet — final couplet rhyme scheme:",opts:["abab","cdcd","gg","efef"],a:"gg"},
+  {id:"l24",q:"A dirge is a poem that:",opts:["Celebrates victory","Mourns the dead","Praises nature","Satirizes society"],a:"Mourns the dead"},
+  {id:"l25",q:"Satirical novel:",opts:["Things Fall Apart","Animal Farm","Purple Hibiscus","Weep Not Child"],a:"Animal Farm"},
+  {id:"l26",q:"Tone of a literary work is the author's:",opts:["Plot choices","Attitude toward subject/audience","Use of metaphor","Setting description"],a:"Attitude toward subject/audience"},
+  {id:"l27",q:"In 'Abiku', Wole Soyinka addresses:",opts:["A young bride","Spirit child who keeps dying and being reborn","A warrior king","A colonial administrator"],a:"Spirit child who keeps dying and being reborn"},
+  {id:"l28",q:"A round character is:",opts:["Has one fixed trait","Fully developed and complex","Never changes","Appears only once"],a:"Fully developed and complex"},
+  {id:"l29",q:"Achebe's 'No Longer at Ease' follows:",opts:["Okonkwo","Obi Okonkwo","Ezeulu","Odili"],a:"Obi Okonkwo"},
+  {id:"l30",q:"Three unities of classical drama:",opts:["Character, plot, setting","Time, place, and action","Comedy, tragedy, history","Act, scene, epilogue"],a:"Time, place, and action"},
+  {id:"l31",q:"'The Imprisonment of Obatala' was written by:",opts:["Wole Soyinka","J.P. Clark","Gabriel Okara","Christopher Okigbo"],a:"Wole Soyinka"},
+  {id:"l32",q:"Pastoral literature deals with:",opts:["Urban life","Rural, idealized country life","Political scandals","War narratives"],a:"Rural, idealized country life"},
+  {id:"l33",q:"An unreliable narrator:",opts:["Always tells truth","Cannot be fully trusted","Is always third person","Is always a child"],a:"Cannot be fully trusted"},
+  {id:"l34",q:"'Our Man from Abuja' was written by:",opts:["Chinua Achebe","Festus Iyayi","Saro-Wiwa","Ola Rotimi"],a:"Saro-Wiwa"},
+  {id:"l35",q:"In Greek tragedy, hamartia refers to:",opts:["The resolution","The hero's fatal flaw","Comic relief","Secondary character"],a:"The hero's fatal flaw"},
+  {id:"l36",q:"An elegy is written:",opts:["To celebrate a wedding","In mourning for the dead or something lost","To mock a politician","About the seasons"],a:"In mourning for the dead or something lost"},
+  {id:"l37",q:"Symbolism is the use of:",opts:["Rhyme and meter","Objects to represent deeper meanings","Dialogue between characters","Flashback sequences"],a:"Objects to represent deeper meanings"},
+  {id:"l38",q:"In medias res means:",opts:["Starting from beginning","Starting in the middle of action","Starting at the end","Using multiple narrators"],a:"Starting in the middle of action"},
+  {id:"l39",q:"Gabriel Okara's 'Piano and Drums' explores:",opts:["Love and marriage","African tradition vs Western modernity","Beauty of nature","Political independence"],a:"African tradition vs Western modernity"},
+  {id:"l40",q:"Tragicomedy combines:",opts:["Epic and lyric poetry","Tragedy and comedy","Satire and romance","Ode and elegy"],a:"Tragedy and comedy"},
+  {id:"l41",q:"Deus ex machina refers to:",opts:["Natural dramatic twist","Artificial/unconvincing plot resolution","Character's internal conflict","Rising action"],a:"Artificial/unconvincing plot resolution"},
+  {id:"l42",q:"Chief priest in Achebe's 'Arrow of God':",opts:["Okonkwo","Ezeulu","Obi","Nwoye"],a:"Ezeulu"},
+  {id:"l43",q:"'Bildungsroman' refers to novel about:",opts:["War and conquest","Psychological growth of protagonist","Romance story","Political satire"],a:"Psychological growth of protagonist"},
+  {id:"l44",q:"Free verse is:",opts:["Poetry with strict meter/rhyme","Poetry without fixed rhyme or meter","Prose in paragraphs","Four-line stanza poetry"],a:"Poetry without fixed rhyme or meter"},
+  {id:"l45",q:"Foreshadowing is used to:",opts:["Summarize past events","Hint at future events","Describe the setting","Introduce characters"],a:"Hint at future events"},
+  {id:"l46",q:"The novella is:",opts:["Has more characters than novel","Shorter and more focused than novel","Always in verse","Has no dialogue"],a:"Shorter and more focused than novel"},
+  {id:"l47",q:"Chinua Achebe received:",opts:["Booker Prize","Man Booker International Prize","Nobel Prize","Pulitzer Prize"],a:"Man Booker International Prize"},
+  {id:"l48",q:"Ola Rotimi's 'The Gods Are Not to Blame' adapts:",opts:["Hamlet","Oedipus Rex","Macbeth","Antigone"],a:"Oedipus Rex"},
+  {id:"l49",q:"Metre in poetry is:",opts:["The meaning of a poem","Rhythmic structure of stressed/unstressed syllables","Topic of the poem","Rhyme scheme"],a:"Rhythmic structure of stressed/unstressed syllables"},
+  {id:"l50",q:"A dystopia in fiction is:",opts:["A perfect ideal society","A deeply flawed/oppressive imaginary society","A rural paradise","A futuristic tech city"],a:"A deeply flawed/oppressive imaginary society"},
+]
+};
+
+// ═══════════════════════════════════════════════════════════
+//  APP STATE
+// ═══════════════════════════════════════════════════════════
+let STATE = {
+  screen: 'login', user: null,
+  subjects: [], questions: [], answers: {}, flagged: {},
+  current: 0, timeLeft: 9000, timerInterval: null,
+  result: null
+};
+
+const SUBJECTS = [
+  {key:'mathematics',label:'Mathematics'},
+  {key:'physics',label:'Physics'},
+  {key:'chemistry',label:'Chemistry'},
+  {key:'biology',label:'Biology'},
+  {key:'economics',label:'Economics'},
+  {key:'government',label:'Government'},
+  {key:'literature',label:'Literature in English'},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function buildExam(subs){
+  const compQs = shuffle(QB.english.filter(q=>q.type==='comp')).slice(0,6);
+  const gramQs = shuffle(QB.english.filter(q=>q.type!=='comp')).slice(0,54);
+  const passage = compQs[0].passage;
+  const engQs = shuffle([...compQs,...gramQs]).map(q=>({...q,opts:shuffle(q.opts),subject:'Use of English',passage:q.type==='comp'?passage:null}));
+  const otherQs = subs.flatMap(s=>{
+    const pool=QB[s]||[];
+    const label=SUBJECTS.find(x=>x.key===s)?.label||s;
+    return shuffle(pool).slice(0,40).map(q=>({...q,opts:shuffle(q.opts),subject:label,passage:null}));
+  });
+  return [...engQs,...shuffle(otherQs)];
+}
+
+function getUsers(){return JSON.parse(localStorage.getItem('jamb_users')||'[]');}
+function saveUsers(u){localStorage.setItem('jamb_users',JSON.stringify(u));}
+
+function render(){
+  const app=document.getElementById('app');
+  if(STATE.screen==='login')app.innerHTML=loginHTML();
+  else if(STATE.screen==='register')app.innerHTML=registerHTML();
+  else if(STATE.screen==='dashboard')app.innerHTML=dashboardHTML();
+  else if(STATE.screen==='exam')app.innerHTML=examHTML();
+  else if(STATE.screen==='result')app.innerHTML=resultHTML();
+  attachEvents();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HTML GENERATORS
+// ═══════════════════════════════════════════════════════════
+function loginHTML(){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo">JAMB<span>CBT</span></div>
+      <p class="auth-sub">Practice Platform — Login</p>
+      <input class="form-input" id="loginEmail" type="email" placeholder="Email address"/>
+      <input class="form-input" id="loginPass" type="password" placeholder="Password"/>
+      <p class="error-msg hidden" id="loginErr"></p>
+      <button class="btn" id="loginBtn">Login</button>
+      <p class="switch-text">No account? <span class="link" id="goRegister">Register here</span></p>
+    </div>
+  </div>`;
+}
+
+function registerHTML(){
+  return `
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="logo">JAMB<span>CBT</span></div>
+      <p class="auth-sub">Create an Account</p>
+      <input class="form-input" id="regName" placeholder="Full Name"/>
+      <input class="form-input" id="regEmail" type="email" placeholder="Email address"/>
+      <input class="form-input" id="regPass" type="password" placeholder="Password"/>
+      <p class="error-msg hidden" id="regMsg"></p>
+      <button class="btn" id="regBtn">Register</button>
+      <p class="switch-text">Have an account? <span class="link" id="goLogin">Login</span></p>
+    </div>
+  </div>`;
+}
+
+function dashboardHTML(){
+  const u=STATE.user;
+  const results=(u.results||[]);
+  let pastHTML='';
+  if(results.length>0){
+    const rows=[...results].reverse().slice(0,5).map(r=>`
+      <div class="result-row">
+        <span>${r.date}</span>
+        <span style="font-size:12px">${r.subjects.join(', ')}</span>
+        <span><strong>${r.score}</strong>/180</span>
+        <span style="color:${r.percent>=50?'#27ae60':'#c0392b'};font-weight:700">${r.percent}%</span>
+      </div>`).join('');
+    pastHTML=`
+    <div class="dash-card">
+      <div class="dash-title">Past Results</div>
+      <div class="results-table">
+        <div class="result-header"><span>Date</span><span>Subjects</span><span>Score</span><span>%</span></div>
+        ${rows}
+      </div>
+    </div>`;
+  }
+  const subjCards=SUBJECTS.map(s=>`
+    <div class="subj-card" data-key="${s.key}">
+      <div class="subj-check" data-key="${s.key}"></div>
+      ${s.label}
+    </div>`).join('');
+
+  return `
+  <div class="dash-wrap">
+    <div class="dash-header">
+      <div class="logo2">JAMB<span>CBT</span> Practice</div>
+      <div class="user-info">
+        <span class="user-name">${u.name}</span>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+    <div class="dash-body">
+      <div class="dash-card">
+        <div class="dash-title">Start New Examination</div>
+        <p class="dash-note"><strong>Use of English</strong> is compulsory (60 questions). Select <strong>3 other subjects</strong> (40 questions each) = 180 total.</p>
+        <div><span class="subj-fixed-badge">✓ Use of English (Compulsory)</span></div>
+        <div class="subj-grid" id="subjGrid">${subjCards}</div>
+        <p class="error-msg hidden" id="dashErr"></p>
+        <p class="selected-count" id="selCount">0/3 subjects selected</p>
+        <button class="btn" id="startBtn" style="font-size:15px;padding:14px 0;">
+          Start Examination (180 Questions · 2 Hours 30 Min)
+        </button>
+      </div>
+      ${pastHTML}
+    </div>
+  </div>`;
+}
+
+function examHTML(){
+  const q=STATE.questions[STATE.current];
+  const mins=String(Math.floor(STATE.timeLeft/60)).padStart(2,'0');
+  const secs=String(STATE.timeLeft%60).padStart(2,'0');
+  const timerCls=STATE.timeLeft<300?'danger':STATE.timeLeft<900?'warn':'';
+  const answered=Object.keys(STATE.answers).length;
+  const flagCount=Object.values(STATE.flagged).filter(Boolean).length;
+
+  // Build nav by subject
+  const subjGroups={};
+  STATE.questions.forEach((q,i)=>{
+    if(!subjGroups[q.subject])subjGroups[q.subject]=[];
+    subjGroups[q.subject].push(i);
+  });
+  const navHTML=Object.entries(subjGroups).map(([subj,idxs])=>`
+    <div class="nav-subj-label">${subj.substring(0,3)}</div>
+    <div class="nav-grid">
+      ${idxs.map(i=>{
+        const cls=['nav-num'];
+        if(i===STATE.current)cls.push('current');
+        if(STATE.answers[STATE.questions[i].id])cls.push('answered');
+        if(STATE.flagged[STATE.questions[i].id])cls.push('flagged');
+        return `<div class="${cls.join(' ')}" data-goto="${i}">${i+1}</div>`;
+      }).join('')}
+    </div>`).join('');
+
+  const optHTML=q.opts.map((opt,i)=>{
+    const lbl=['A','B','C','D'][i];
+    const sel=STATE.answers[q.id]===opt;
+    return `<div class="option${sel?' selected':''}" data-opt="${encodeURIComponent(opt)}">
+      <div class="opt-label">${lbl}</div>
+      <span>${opt}</span>
+    </div>`;
+  }).join('');
+
+  const passageHTML=q.passage?`
+    <div class="passage">
+      <div class="passage-title">READ THE FOLLOWING PASSAGE AND ANSWER THE QUESTIONS</div>
+      ${q.passage.split('\n\n').map(p=>`<p class="passage-para">${p}</p>`).join('')}
+    </div>`:'';
+
+  return `
+  <div class="exam-wrap">
+    <div class="exam-header">
+      <div class="exam-logo-sm">JAMBCBT</div>
+      <div class="exam-title">Joint Admissions and Matriculation Board — UTME Practice</div>
+      <div class="timer-box">
+        <div class="timer-label">TIME LEFT</div>
+        <div class="timer-val ${timerCls}" id="timerDisp">${mins}:${secs}</div>
+      </div>
+    </div>
+    <div class="exam-body">
+      <div class="exam-nav">
+        <div class="nav-title">Navigator</div>
+        <div class="nav-stats">
+          <span style="color:#27ae60">✓${answered}</span>
+          <span style="color:#e67e22">⚑${flagCount}</span>
+          <span style="color:#aaa">○${STATE.questions.length-answered}</span>
+        </div>
+        ${navHTML}
+      </div>
+      <div class="exam-main">
+        <div class="q-header">
+          <span class="q-num">Q ${STATE.current+1} / ${STATE.questions.length}</span>
+          <span class="q-subj">${q.subject}</span>
+          <button class="flag-btn${STATE.flagged[q.id]?' flagged':''}" id="flagBtn">⚑ ${STATE.flagged[q.id]?'Flagged':'Flag'}</button>
+        </div>
+        ${passageHTML}
+        <div class="q-text">${q.q}</div>
+        <div class="options" id="optionsContainer">${optHTML}</div>
+        <div class="nav-btns">
+          <button class="nav-btn" id="prevBtn" ${STATE.current===0?'disabled':''}>← Previous</button>
+          <button class="submit-btn" id="submitBtn">Submit Exam</button>
+          <button class="nav-btn" id="nextBtn" ${STATE.current===STATE.questions.length-1?'disabled':''}>Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-bg hidden" id="confirmModal">
+    <div class="modal-card">
+      <h3>Submit Examination?</h3>
+      <p>You have answered <strong>${answered}</strong> of <strong>${STATE.questions.length}</strong> questions.</p>
+      ${answered<STATE.questions.length?`<p class="warn-text">⚠ ${STATE.questions.length-answered} question(s) unanswered.</p>`:''}
+      <div class="modal-btns">
+        <button class="btn btn-red btn-sm" id="confirmYes">Yes, Submit</button>
+        <button class="btn btn-grey btn-sm" id="confirmNo">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function resultHTML(){
+  const {score,total,subjectScores}=STATE.result;
+  const pct=Math.round((score/total)*100);
+  const grade=pct>=70?'Excellent':pct>=50?'Good':pct>=40?'Average':'Below Average';
+  const gradeColor=pct>=70?'#27ae60':pct>=50?'#2980b9':pct>=40?'#e67e22':'#c0392b';
+  const rows=Object.entries(subjectScores).map(([subj,d])=>{
+    const p=Math.round((d.correct/d.total)*100);
+    return `<div class="subj-row">
+      <span>${subj}</span>
+      <span style="font-weight:700">${d.correct}</span>
+      <span>${d.total}</span>
+      <span style="color:${p>=50?'#27ae60':'#c0392b'};font-weight:700">${p}%</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="result-wrap">
+    <div class="result-card">
+      <div class="logo">JAMB<span>CBT</span></div>
+      <div class="result-title">Examination Results</div>
+      <div class="score-panel">
+        <div class="score-big">${score}</div>
+        <div class="score-of">out of ${total}</div>
+        <div class="grade-tag" style="color:${gradeColor}">${grade}</div>
+        <div class="percent-big">${pct}%</div>
+      </div>
+      <div class="subj-table">
+        <div class="subj-row header"><span>Subject</span><span>Score</span><span>Total</span><span>%</span></div>
+        ${rows}
+      </div>
+      <div class="result-btns">
+        <button class="btn btn-sm" id="retakeBtn">Retake Exam</button>
+        <button class="btn btn-green btn-sm" id="reviewToggle">Review Answers</button>
+        <button class="btn btn-grey btn-sm" id="dashBtn">Dashboard</button>
+      </div>
+      <div class="review-section hidden" id="reviewSection">
+        <h3>Answer Review</h3>
+        <select class="select-input" id="reviewFilter">
+          <option value="all">All Subjects</option>
+          ${Object.keys(subjectScores).map(s=>`<option value="${s}">${s}</option>`).join('')}
+        </select>
+        <div id="reviewList"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EVENTS
+// ═══════════════════════════════════════════════════════════
+function attachEvents(){
+  if(STATE.screen==='login'){
+    document.getElementById('loginBtn').onclick=doLogin;
+    document.getElementById('goRegister').onclick=()=>{STATE.screen='register';render();};
+    document.getElementById('loginPass').onkeydown=e=>{if(e.key==='Enter')doLogin();};
+  }
+  if(STATE.screen==='register'){
+    document.getElementById('regBtn').onclick=doRegister;
+    document.getElementById('goLogin').onclick=()=>{STATE.screen='login';render();};
+  }
+  if(STATE.screen==='dashboard'){
+    document.getElementById('logoutBtn').onclick=doLogout;
+    document.getElementById('startBtn').onclick=doStart;
+    document.querySelectorAll('.subj-card').forEach(el=>{
+      el.onclick=()=>toggleSubject(el.dataset.key);
+    });
+  }
+  if(STATE.screen==='exam'){
+    startTimer();
+    document.getElementById('prevBtn').onclick=()=>{if(STATE.current>0){STATE.current--;refreshExam();}};
+    document.getElementById('nextBtn').onclick=()=>{if(STATE.current<STATE.questions.length-1){STATE.current++;refreshExam();}};
+    document.getElementById('flagBtn').onclick=()=>{
+      const id=STATE.questions[STATE.current].id;
+      STATE.flagged[id]=!STATE.flagged[id];
+      refreshExam();
+    };
+    document.getElementById('submitBtn').onclick=()=>{
+      document.getElementById('confirmModal').classList.remove('hidden');
+    };
+    document.getElementById('confirmYes').onclick=doSubmit;
+    document.getElementById('confirmNo').onclick=()=>{
+      document.getElementById('confirmModal').classList.add('hidden');
+    };
+    document.getElementById('optionsContainer').onclick=e=>{
+      const el=e.target.closest('.option');
+      if(!el)return;
+      const id=STATE.questions[STATE.current].id;
+      STATE.answers[id]=decodeURIComponent(el.dataset.opt);
+      refreshExam();
+    };
+    document.querySelectorAll('.nav-num').forEach(el=>{
+      el.onclick=()=>{STATE.current=parseInt(el.dataset.goto);refreshExam();};
+    });
+  }
+  if(STATE.screen==='result'){
+    document.getElementById('retakeBtn').onclick=()=>{
+      clearInterval(STATE.timerInterval);
+      STATE.questions=buildExam(STATE.subjects);
+      STATE.answers={};STATE.flagged={};STATE.current=0;STATE.timeLeft=9000;
+      STATE.screen='exam';render();
+    };
+    document.getElementById('dashBtn').onclick=()=>{
+      clearInterval(STATE.timerInterval);
+      STATE.screen='dashboard';render();
+    };
+    document.getElementById('reviewToggle').onclick=toggleReview;
+    document.getElementById('reviewFilter').onchange=renderReviewList;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════════════════════
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const users=getUsers();
+  const u=users.find(u=>u.email===email&&u.password===pass);
+  if(!u){showErr('loginErr','Invalid email or password.');return;}
+  STATE.user=u;STATE.screen='dashboard';render();
+}
+
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const pass=document.getElementById('regPass').value;
+  if(!name||!email||!pass){showErr('regMsg','Please fill all fields.');return;}
+  const users=getUsers();
+  if(users.find(u=>u.email===email)){showErr('regMsg','Email already registered.');return;}
+  users.push({name,email,password:pass,results:[]});
+  saveUsers(users);
+  const el=document.getElementById('regMsg');
+  el.className='success-msg';el.textContent='Registration successful! You can now login.';
+}
+
+function doLogout(){STATE.user=null;STATE.subjects=[];STATE.screen='login';render();}
+
+const chosenSubjects=new Set();
+function toggleSubject(key){
+  if(chosenSubjects.has(key))chosenSubjects.delete(key);
+  else chosenSubjects.add(key);
+  document.querySelectorAll('.subj-card').forEach(el=>{
+    const k=el.dataset.key;
+    el.classList.toggle('selected',chosenSubjects.has(k));
+    el.querySelector('.subj-check').textContent=chosenSubjects.has(k)?'✓':'';
+  });
+  document.getElementById('selCount').textContent=`${chosenSubjects.size}/3 subjects selected`;
+  document.getElementById('dashErr').classList.add('hidden');
+}
+
+function doStart(){
+  if(chosenSubjects.size!==3){showErr('dashErr','Please select exactly 3 subjects.');return;}
+  STATE.subjects=[...chosenSubjects];
+  chosenSubjects.clear();
+  STATE.questions=buildExam(STATE.subjects);
+  STATE.answers={};STATE.flagged={};STATE.current=0;STATE.timeLeft=9000;
+  STATE.screen='exam';render();
+}
+
+let _timerStarted=false;
+function startTimer(){
+  if(_timerStarted)return;
+  _timerStarted=true;
+  clearInterval(STATE.timerInterval);
+  STATE.timerInterval=setInterval(()=>{
+    STATE.timeLeft--;
+    if(STATE.timeLeft<=0){clearInterval(STATE.timerInterval);doSubmit();return;}
+    const td=document.getElementById('timerDisp');
+    if(!td){clearInterval(STATE.timerInterval);return;}
+    const m=String(Math.floor(STATE.timeLeft/60)).padStart(2,'0');
+    const s=String(STATE.timeLeft%60).padStart(2,'0');
+    td.textContent=`${m}:${s}`;
+    td.className='timer-val '+(STATE.timeLeft<300?'danger':STATE.timeLeft<900?'warn':'');
+  },1000);
+}
+
+function refreshExam(){
+  _timerStarted=false;
+  clearInterval(STATE.timerInterval);
+  const app=document.getElementById('app');
+  app.innerHTML=examHTML();
+  attachEvents();
+}
+
+function doSubmit(){
+  clearInterval(STATE.timerInterval);
+  _timerStarted=false;
+  let score=0;
+  const subjectScores={};
+  STATE.questions.forEach(q=>{
+    if(!subjectScores[q.subject])subjectScores[q.subject]={correct:0,total:0};
+    subjectScores[q.subject].total++;
+    if(STATE.answers[q.id]===q.a){score++;subjectScores[q.subject].correct++;}
+  });
+  STATE.result={score,total:STATE.questions.length,subjectScores};
+  // save result
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.email===STATE.user.email);
+  if(idx!==-1){
+    users[idx].results=[...(users[idx].results||[]),{
+      date:new Date().toLocaleDateString('en-NG'),
+      score,total:STATE.questions.length,
+      percent:Math.round((score/STATE.questions.length)*100),
+      subjects:Object.keys(subjectScores)
+    }];
+    saveUsers(users);
+    STATE.user=users[idx];
+  }
+  STATE.screen='result';render();
+}
+
+function toggleReview(){
+  const sec=document.getElementById('reviewSection');
+  const btn=document.getElementById('reviewToggle');
+  if(sec.classList.contains('hidden')){
+    sec.classList.remove('hidden');
+    btn.textContent='Hide Review';
+    renderReviewList();
+  } else {
+    sec.classList.add('hidden');
+    btn.textContent='Review Answers';
+  }
+}
+
+function renderReviewList(){
+  const filter=document.getElementById('reviewFilter').value;
+  const list=document.getElementById('reviewList');
+  const qs=STATE.questions.filter(q=>filter==='all'||q.subject===filter);
+  list.innerHTML=qs.map((q,i)=>{
+    const userAns=STATE.answers[q.id];
+    const correct=userAns===q.a;
+    const optsHTML=q.opts.map((opt,j)=>{
+      let cls='review-opt';
+      if(opt===q.a)cls+=' correct-ans';
+      else if(opt===userAns&&!correct)cls+=' wrong-ans';
+      return `<div class="${cls}">${['A','B','C','D'][j]}. ${opt}${opt===q.a?' ✓':''}${opt===userAns&&!correct?' ✗':''}</div>`;
+    }).join('');
+    return `<div class="review-q ${correct?'correct':'wrong'}">
+      <div class="review-num">${i+1}. [${q.subject}]</div>
+      <div class="review-q-text">${q.q}</div>
+      ${optsHTML}
+      ${!userAns?'<div class="not-answered">Not answered</div>':''}
+    </div>`;
+  }).join('');
+}
+
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.className='error-msg';el.textContent=msg;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════
+render();
+</script>
+</body>
+</html>
